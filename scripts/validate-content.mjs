@@ -45,8 +45,8 @@ const playableDays = [];
 for (let day = 1; day <= 30; day += 1) {
   if (hasExercises(day)) playableDays.push(day);
 }
-// Day 1–10 dan Day 12 wajib lengkap; Day lain belum ditulis di milestone ini.
-for (const day of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]) {
+// Day 1–20 wajib lengkap; Day 21–30 belum ditulis di milestone ini.
+for (let day = 1; day <= 20; day += 1) {
   check(hasExercises(day), `Day ${day} (${DAY_TOPICS[day - 1]}) belum punya soal`);
 }
 
