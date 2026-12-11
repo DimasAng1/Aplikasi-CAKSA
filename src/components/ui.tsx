@@ -368,7 +368,11 @@ export function BottomNav({
           <Pressable
             key={item.key}
             accessibilityRole="button"
-            accessibilityLabel={item.label}
+            accessibilityLabel={
+              item.key === 'cards' && cardBadge > 0
+                ? `Kartu Kata, ${cardBadge} kartu jatuh tempo hari ini`
+                : item.label
+            }
             onPress={() => setTab(item.key)}
             style={styles.navItem}>
             <View>

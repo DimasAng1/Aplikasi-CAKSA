@@ -1,18 +1,40 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Speech from 'expo-speech';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { FLASHCARDS } from '../data';
+import {
+  currentTimeMillis,
+  dueFlashcards,
+  localDateKey,
+  masteredWordCount,
+  newFlashcardCount,
+  nextCardDueDate,
+  nextCardInterval,
+  orderedFlashcards,
+  rateFlashcard,
+} from '../progress';
 import type { Palette } from '../theme';
-import type { ProgressState } from '../types';
-import { AppText, Mascot, PrimaryButton } from '../components/ui';
+import type { CardRating, ProgressState } from '../types';
+import { AppText, Mascot } from '../components/ui';
 
-const ratings = [
-  { label: 'Ulang', sub: '< 1 mnt', bg: '#ffe9e2', fg: '#c2410c' },
-  { label: 'Sulit', sub: '10 mnt', bg: '#fff3d6', fg: '#92600a' },
-  { label: 'Bagus', sub: '1 hari', bg: '#e0f4fa', fg: '#0b84a0' },
-  { label: 'Mudah', sub: '4 hari', bg: '#d3f2e4', fg: '#0a7d5f' },
+const ratings: { label: CardRating; bg: string; fg: string }[] = [
+  { label: 'Ulang', bg: '#ffe9e2', fg: '#c2410c' },
+  { label: 'Sulit', bg: '#fff3d6', fg: '#92600a' },
+  { label: 'Bagus', bg: '#e0f4fa', fg: '#0b84a0' },
+  { label: 'Mudah', bg: '#d3f2e4', fg: '#0a7d5f' },
 ];
+
+const MONTHS = [
+  'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+  'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+];
+
+function formatDateKey(dateKey: string | null): string {
+  if (!dateKey) return 'belum terjadwal';
+  const [year, month, day] = dateKey.split('-').map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
 
 export function CardsScreen({
   progress,
@@ -25,8 +47,20 @@ export function CardsScreen({
 }) {
   const [flipped, setFlipped] = useState(false);
   const [flipValue] = useState(() => new Animated.Value(0));
+  const cardStartedAt = useRef<number | null>(null);
+  const todayKey = localDateKey();
   const total = FLASHCARDS.length;
-  const card = FLASHCARDS[Math.min(progress.cardIndex, total - 1)];
+  const due = dueFlashcards(progress, todayKey);
+  const freshCount = newFlashcardCount(progress, todayKey);
+  const actionableCount = due.length + freshCount;
+  const queue = orderedFlashcards(progress, todayKey);
+  const card = queue[0];
+  const schedule = progress.cardSchedule?.[card.word];
+  const mastered = masteredWordCount(progress);
+
+  useEffect(() => {
+    if (cardStartedAt.current === null) cardStartedAt.current = currentTimeMillis();
+  }, []);
 
   useEffect(() => {
     Animated.timing(flipValue, {
@@ -39,36 +73,38 @@ export function CardsScreen({
   const frontRotate = flipValue.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] });
   const backRotate = flipValue.interpolate({ inputRange: [0, 1], outputRange: ['180deg', '360deg'] });
 
-  if (progress.cardIndex >= total) {
+  if (actionableCount === 0) {
+    const nextDue = nextCardDueDate(progress, todayKey);
     return (
       <ScrollView contentContainerStyle={[styles.content, styles.doneContent]} showsVerticalScrollIndicator={false}>
         <Mascot size={120} />
         <AppText weight="extraBold" color={colors.ink} style={styles.doneTitle}>
-          Yeay, semua kartu beres!
+          Ulangan hari ini beres!
         </AppText>
         <AppText weight="semiBold" color={colors.muted} style={styles.doneText}>
-          Semua kartu sudah kamu lewati satu putaran. Penilaianmu tersimpan, jadi nanti kartu bisa
-          diatur urutannya mengikuti yang paling perlu diulang. Sekarang istirahat dulu, ya.
+          Semua kartu sudah terjadwal. Jadwal ulanganmu mengikuti jeda 1, 3, 7, 14, lalu 30 hari
+          sesuai penilaianmu, dan ulangan berikutnya jatuh tempo pada {formatDateKey(nextDue)}.
+          Sejauh ini {mastered} kata sudah kamu kuasai dari {total} kartu. Sekarang istirahat dulu, ya.
         </AppText>
-        <PrimaryButton
-          title="Ulang dari awal"
-          colors={colors}
-          onPress={() => {
-            setFlipped(false);
-            updateProgress({ cardIndex: 0, cardsDone: 0, cardRatings: {} });
-          }}
-          style={styles.doneButton}
-        />
       </ScrollView>
     );
   }
 
-  const rate = (label: string) => {
+  const rate = (label: CardRating) => {
+    const studySeconds = Math.min(
+      300,
+      Math.floor((currentTimeMillis() - (cardStartedAt.current ?? currentTimeMillis())) / 1000),
+    );
+    const next = rateFlashcard(progress, card.word, label, todayKey, studySeconds);
     updateProgress({
-      cardIndex: progress.cardIndex + 1,
-      cardsDone: progress.cardsDone + 1,
-      cardRatings: { ...progress.cardRatings, [card.word]: label },
+      cardsDone: next.cardsDone,
+      cardRatings: next.cardRatings,
+      cardSchedule: next.cardSchedule,
+      studySecondsByDate: next.studySecondsByDate,
+      achievements: next.achievements,
+      longestStreak: next.longestStreak,
     });
+    cardStartedAt.current = currentTimeMillis();
     setFlipped(false);
   };
 
@@ -79,23 +115,24 @@ export function CardsScreen({
           Kartu kata
         </AppText>
         <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
-          Kata dan frasa kunci dari Day 1–30. Ketuk kartunya buat lihat artinya.
+          Kata dan frasa kunci dari Day 1–30. Kartu jatuh tempo tampil paling dulu, sesudah itu
+          kartu baru. Ketuk kartunya buat lihat artinya.
         </AppText>
       </View>
 
       <View style={styles.metaRow}>
         <AppText weight="bold" color={colors.muted} style={styles.meta}>
-          Kartu {progress.cardIndex + 1} dari {total}
+          {due.length} jatuh tempo · {freshCount} kartu baru
         </AppText>
         <AppText weight="bold" color={colors.muted} style={styles.meta}>
-          {progress.cardsDone} kartu sudah diulang
+          {mastered} kata dikuasai
         </AppText>
       </View>
       <View style={[styles.bar, { backgroundColor: colors.surface2 }]}>
         <View
           style={[
             styles.barFill,
-            { width: `${(progress.cardIndex / total) * 100}%`, backgroundColor: colors.primary },
+            { width: `${((total - actionableCount) / total) * 100}%`, backgroundColor: colors.primary },
           ]}
         />
       </View>
@@ -112,7 +149,7 @@ export function CardsScreen({
             { transform: [{ perspective: 1000 }, { rotateY: frontRotate }] },
           ]}>
           <AppText weight="extraBold" color="rgba(255,255,255,0.82)" style={styles.tag}>
-            Bahasa Inggris
+            {schedule ? 'Jatuh tempo hari ini' : 'Kartu baru'} · Bahasa Inggris
           </AppText>
           <AppText weight="extraBold" color="#fff" style={styles.word}>
             {card.word}
@@ -175,24 +212,27 @@ export function CardsScreen({
       {flipped ? (
         <>
           <View style={styles.ratingRow}>
-            {ratings.map((rating) => (
-              <Pressable
-                key={rating.label}
-                accessibilityRole="button"
-                accessibilityLabel={`${rating.label}, tampil ${rating.sub}`}
-                onPress={() => rate(rating.label)}
-                style={({ pressed }) => [
-                  styles.rating,
-                  { backgroundColor: rating.bg, transform: [{ translateY: pressed ? 2 : 0 }] },
-                ]}>
-                <AppText weight="extraBold" color={rating.fg} style={styles.ratingLabel}>
-                  {rating.label}
-                </AppText>
-                <AppText weight="bold" color={rating.fg} style={styles.ratingSub}>
-                  {rating.sub}
-                </AppText>
-              </Pressable>
-            ))}
+            {ratings.map((rating) => {
+              const interval = nextCardInterval(schedule?.intervalDays, rating.label);
+              return (
+                <Pressable
+                  key={rating.label}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${rating.label}, ulangan berikutnya ${interval} hari`}
+                  onPress={() => rate(rating.label)}
+                  style={({ pressed }) => [
+                    styles.rating,
+                    { backgroundColor: rating.bg, transform: [{ translateY: pressed ? 2 : 0 }] },
+                  ]}>
+                  <AppText weight="extraBold" color={rating.fg} style={styles.ratingLabel}>
+                    {rating.label}
+                  </AppText>
+                  <AppText weight="bold" color={rating.fg} style={styles.ratingSub}>
+                    {interval} hari
+                  </AppText>
+                </Pressable>
+              );
+            })}
           </View>
           <AppText weight="semiBold" color={colors.muted} style={styles.question}>
             Kamu ingat kata ini seberapa kuat?

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Speech from 'expo-speech';
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Pressable,
@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { DAY_TOPICS, exercisesForDay } from '../data';
-import { localDateKey } from '../progress';
+import { addStudySeconds, currentTimeMillis, localDateKey } from '../progress';
 import type { Palette } from '../theme';
 import type { Exercise, ProgressState } from '../types';
 import { AppText, FlameIcon, Mascot, PrimaryButton, TierChip } from '../components/ui';
@@ -48,8 +48,8 @@ export function LessonScreen({
   colors: Palette;
   repeat: boolean;
   onExit: (patch: Partial<ProgressState>) => void;
-  onComplete: (earned: number) => void;
-  onCards: () => void;
+  onComplete: (earned: number, studySeconds: number) => void;
+  onCards: (patch: Partial<ProgressState>) => void;
 }) {
   const [initialQuestionsDone] = useState(() => (repeat ? 0 : progress.questionsDone));
   const [initialXpToday] = useState(() => progress.xpToday);
@@ -72,6 +72,21 @@ export function LessonScreen({
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [finished, setFinished] = useState(false);
   const completionSent = useRef(false);
+  const startedAt = useRef<number | null>(null);
+  const studyTimeCounted = useRef(false);
+
+  // Waktu duduk belajar ini buat statistik menit belajar.
+  // Dibatasi 30 menit di addStudySeconds.
+  useEffect(() => {
+    if (startedAt.current === null) startedAt.current = currentTimeMillis();
+  }, []);
+  const studySeconds = () =>
+    Math.floor((currentTimeMillis() - (startedAt.current ?? currentTimeMillis())) / 1000);
+  const studyPatch = (): Partial<ProgressState> => {
+    if (studyTimeCounted.current) return {};
+    studyTimeCounted.current = true;
+    return { studySecondsByDate: addStudySeconds(progress, studySeconds()).studySecondsByDate };
+  };
 
   const exerciseIndex = queue[Math.min(pointer, queue.length - 1)];
   const exercise = exercises[exerciseIndex];
@@ -82,7 +97,7 @@ export function LessonScreen({
 
   const saveAndExit = () => {
     if (repeat) {
-      onExit({});
+      onExit(studyPatch());
       return;
     }
     const dateChanged = localDateKey() !== initialDateKey;
@@ -92,6 +107,7 @@ export function LessonScreen({
       xpToday: Math.min(100, (dateChanged ? 0 : initialXpToday) + earned),
       xpTotal: progress.xpTotal + earned,
       lastActiveDate: localDateKey(),
+      ...studyPatch(),
     });
   };
 
@@ -133,7 +149,8 @@ export function LessonScreen({
     setFinished(true);
     if (!repeat && !completionSent.current) {
       completionSent.current = true;
-      onComplete(earned);
+      studyTimeCounted.current = true;
+      onComplete(earned, studySeconds());
     }
   };
 
@@ -196,8 +213,8 @@ export function LessonScreen({
             labelColor="#fff"
           />
         </View>
-        <PrimaryButton title="Balik ke beranda" colors={colors} onPress={() => onExit({})} style={styles.doneButton} />
-        <Pressable accessibilityRole="button" onPress={onCards} style={styles.textButton}>
+        <PrimaryButton title="Balik ke beranda" colors={colors} onPress={() => onExit(studyPatch())} style={styles.doneButton} />
+        <Pressable accessibilityRole="button" onPress={() => onCards(studyPatch())} style={styles.textButton}>
           <AppText weight="extraBold" color={colors.primaryDark} style={styles.textButtonText}>
             Ulang kartu kata
           </AppText>

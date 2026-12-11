@@ -1,8 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { DAY_TOPICS, dayPlan } from '../data';
-import { freezeRemainingThisWeek, localDateKey, reachedDayCount } from '../progress';
+import { DAY_TOPICS, dayPlan, sessionEstimateLabel } from '../data';
+import {
+  addDaysToDateKey,
+  dueFlashcards,
+  freezeRemainingThisWeek,
+  localDateKey,
+  reachedDayCount,
+  weekStartKey,
+} from '../progress';
 import type { Palette } from '../theme';
 import type { ProgressState } from '../types';
 import {
@@ -49,6 +56,25 @@ export function HomeScreen({
   const showStreakResetNotice =
     progress.streakResetNoticeDate === localDateKey() && !progress.todayDone && !progress.programComplete;
   const freezeLeft = freezeRemainingThisWeek(progress);
+  const dueCards = dueFlashcards(progress);
+  const weekStart = weekStartKey(localDateKey());
+  const weekLines = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
+    .map((name, index) => {
+      const dateKey = addDaysToDateKey(weekStart, index);
+      const status = progress.sessionHistory.some((entry) => entry.date === dateKey)
+        ? 'sesi tuntas'
+        : progress.freezeUsedDates.includes(dateKey)
+          ? 'hari beku terpakai'
+          : dateKey === localDateKey()
+            ? progress.todayDone
+              ? 'sesi tuntas'
+              : 'hari ini'
+            : dateKey < localDateKey()
+              ? 'belum ada sesi tuntas'
+              : 'belum tiba';
+      return `${name}: ${status}`;
+    })
+    .join('\n');
   const showFreezeNotice =
     progress.freezeNoticeDate === localDateKey() &&
     !progress.todayDone &&
@@ -93,13 +119,14 @@ export function HomeScreen({
           onPress={() =>
             Alert.alert(
               'Streak kamu',
-              progress.programComplete
+              (progress.programComplete
                 ? `Streak terakhirmu ${progress.streak} hari. Program 30 hari sudah tuntas, jadi tidak ada sesi wajib berikutnya.`
                 : progress.todayDone
                   ? `Streak kamu ${progress.streak} hari dan sudah aman hari ini. Besok kita lanjut ke Day ${nextDay}, ya.`
                   : progress.streak > 0
                     ? `Streak kamu sudah ${progress.streak} hari, keren! Selesaikan sesi Day ${progress.currentDay} hari ini biar apinya bertambah.`
-                    : `Streak kamu masih 0 hari. Selesaikan sesi Day ${progress.currentDay} hari ini buat menyalakan api pertamamu.`,
+                    : `Streak kamu masih 0 hari. Selesaikan sesi Day ${progress.currentDay} hari ini buat menyalakan api pertamamu.`) +
+                `\n\nRekor streak terpanjangmu: ${Math.max(progress.longestStreak ?? 0, progress.streak)} hari.\n\nKalender minggu ini:\n${weekLines}`,
             )
           }
           style={[
@@ -258,7 +285,7 @@ export function HomeScreen({
           <TierChip difficulty="Bicara" label={`Bicara 20 XP ×${displayPlan.speak}`} />
         </View>
         <AppText weight="semiBold" color={colors.muted} style={styles.sessionNote}>
-          {progress.programComplete
+          {displayPlan.total} soal · {sessionEstimateLabel(displayDay)}. {progress.programComplete
             ? 'Kamu sudah sampai garis finis. Mengulang materi tidak menambah XP, tapi membantu kata dan kalimatnya tetap nempel.'
             : progress.todayDone
               ? `Day ${nextDay} sudah siap buat besok. Istirahat dulu, ya — besok kita lanjut dengan semangat baru.`
@@ -279,6 +306,30 @@ export function HomeScreen({
           onPress={progress.todayDone && !progress.programComplete ? onJourney : onStart}
         />
       </Card>
+
+      {dueCards.length > 0 ? (
+        <Card
+          colors={colors}
+          onPress={onCards}
+          accessibilityLabel={`Mulai ulangan ${dueCards.length} kartu kata jatuh tempo`}
+          style={styles.dueCard}>
+          <View style={[styles.teaserIcon, { backgroundColor: '#0b84a0' }]}>
+            <Ionicons name="copy-outline" size={27} color="#fff" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <AppText weight="extraBold" color={colors.ink} style={styles.teaserTitle}>
+              Ulangan kartu hari ini
+            </AppText>
+            <AppText weight="semiBold" color={colors.muted} style={styles.teaserSub}>
+              {dueCards.length} kartu jatuh tempo. Ulangan ini tambahan yang ringan dan tidak
+              menggantikan sesi Day hari ini.
+            </AppText>
+          </View>
+          <AppText weight="extraBold" color={colors.primaryDark} style={styles.dueAction}>
+            Mulai
+          </AppText>
+        </Card>
+      ) : null}
 
       <Card colors={colors} onPress={onJourney} accessibilityLabel="Buka perjalanan 30 hari" style={styles.journeyTeaser}>
         <View style={[styles.teaserIcon, { backgroundColor: colors.primary }]}>
@@ -338,10 +389,14 @@ export function HomeScreen({
           </View>
           <View style={{ flex: 1 }}>
             <AppText weight="extraBold" color={colors.ink} style={styles.missionTitle}>
-              Ulang kartu kata Day 1–30
+              {dueCards.length > 0
+                ? `Ulang ${dueCards.length} kartu jatuh tempo`
+                : 'Ulang kartu kata Day 1–30'}
             </AppText>
             <AppText weight="semiBold" color={colors.muted} style={styles.missionSub}>
-              Biar kata-katanya nempel terus
+              {dueCards.length > 0
+                ? 'Jadwalnya mengikuti jeda 1–3–7–14–30 hari'
+                : 'Biar kata-katanya nempel terus'}
             </AppText>
           </View>
           <Pressable accessibilityRole="button" onPress={onCards} style={styles.yukButton}>
@@ -480,6 +535,8 @@ const styles = StyleSheet.create({
   tierRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 14, marginBottom: 6 },
   sessionNote: { marginTop: 8, marginBottom: 16, fontSize: 13, lineHeight: 20 },
   journeyTeaser: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  dueCard: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  dueAction: { fontSize: 15 },
   teaserIcon: {
     width: 52,
     height: 52,

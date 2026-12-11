@@ -47,6 +47,18 @@ export interface SessionHistoryEntry {
   date: string;
 }
 
+export type CardRating = 'Ulang' | 'Sulit' | 'Bagus' | 'Mudah';
+
+export interface CardSchedule {
+  intervalDays: number;
+  dueDate: string;
+  lastReviewedDate: string;
+  lastRating: CardRating;
+  reviews: number;
+}
+
+export type AchievementId = 'day-1' | 'streak-7' | 'words-100' | 'day-15' | 'day-30';
+
 export interface ProgressState {
   version: 2;
   onboardingComplete: boolean;
@@ -64,6 +76,9 @@ export interface ProgressState {
   xpToday: number;
   xpTotal: number;
   streak: number;
+  longestStreak: number;
+  achievements: AchievementId[];
+  studySecondsByDate: Record<string, number>;
   freezeUsedDates: string[];
   freezeNoticeDate: string | null;
   todayDone: boolean;
@@ -75,6 +90,7 @@ export interface ProgressState {
   cardIndex: number;
   cardsDone: number;
   cardRatings: Record<string, string>;
+  cardSchedule: Record<string, CardSchedule>;
   darkMode: boolean;
   reminder: boolean;
   reminderAsked: boolean;

@@ -12,9 +12,11 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DAY_TOPICS, FLASHCARDS, dayPlan, hasExercises, initialProgress } from './src/data';
+import { DAY_TOPICS, dayPlan, hasExercises, initialProgress, sessionEstimateLabel } from './src/data';
 import {
+  addStudySeconds,
   completeCurrentDay,
+  dueFlashcards,
   finishOnboarding,
   migrateLegacyProgress,
   normalizeProgressForDate,
@@ -91,6 +93,10 @@ function CaksaApp() {
             sessionHistory: parsed.sessionHistory ?? [],
             freezeUsedDates: parsed.freezeUsedDates ?? [],
             cardRatings: parsed.cardRatings ?? {},
+            cardSchedule: parsed.cardSchedule ?? {},
+            achievements: parsed.achievements ?? [],
+            studySecondsByDate: parsed.studySecondsByDate ?? {},
+            longestStreak: parsed.longestStreak ?? parsed.streak ?? 0,
           };
           const normalized = normalizeProgressForDate(merged);
           setProgress(normalized);
@@ -236,13 +242,13 @@ function CaksaApp() {
   );
 
   const completeLesson = useCallback(
-    (earned: number) => {
+    (earned: number, studySeconds: number) => {
       const firstSession =
         progress.sessionHistory.length === 0 && !progress.todayDone && !progress.programComplete;
       const askReminder = firstSession && progress.reminder && !progress.reminderAsked;
       const studyTime = progress.studyTime ?? '19.00';
       setProgress((current) => {
-        const next = completeCurrentDay(current, earned);
+        const next = addStudySeconds(completeCurrentDay(current, earned), studySeconds);
         persist(next);
         return next;
       });
@@ -291,10 +297,9 @@ function CaksaApp() {
     [updateProgress],
   );
 
-  const cardBadge = useMemo(
-    () => Math.max(0, FLASHCARDS.length - progress.cardsDone),
-    [progress.cardsDone],
-  );
+  // Lencana Kartu Kata menunjukkan kartu yang jatuh tempo hari ini,
+  // bukan total kartu, supaya angkanya benar-benar mengajak beraksi.
+  const cardBadge = useMemo(() => dueFlashcards(progress).length, [progress]);
 
   if (!hydrated || (!fontsLoaded && !fontError)) {
     return (
@@ -327,7 +332,8 @@ function CaksaApp() {
             repeat={lesson.repeat}
             onExit={exitLesson}
             onComplete={completeLesson}
-            onCards={() => {
+            onCards={(patch) => {
+              if (Object.keys(patch).length > 0) updateProgress(patch);
               setLesson(null);
               setTab('cards');
             }}
@@ -447,7 +453,7 @@ function DayDetailModal({
           Day {day} · {DAY_TOPICS[day - 1]}
         </AppText>
         <AppText weight="extraBold" color={colors.primaryDark} style={styles.sheetStage}>
-          {plan.stage} · {plan.total} soal
+          {plan.stage} · {plan.total} soal · {sessionEstimateLabel(day)}
         </AppText>
         <AppText weight="semiBold" color={colors.muted} style={styles.sheetText}>
           {statusText}

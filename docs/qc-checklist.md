@@ -3,6 +3,8 @@
 Pemeriksaan menyeluruh aplikasi terhadap prototype UI yang disetujui
 (`ui-aplikasi-belajar-bahasa-android`) dan PRD CAKSA versi 0.9.
 Dilakukan pada Milestone 7 (persiapan rilis), 11 Desember 2026.
+Diperbarui pada Milestone 8: celah PRD yang tidak butuh keputusan
+pemilik sudah ditutup dan dipindahkan ke bagian Sudah sesuai.
 
 Cara membaca: **Sudah sesuai** berarti cocok dengan prototype/PRD.
 **Berbeda** berarti ada selisih yang perlu keputusan Dimas sebelum
@@ -25,7 +27,8 @@ diubah. **Belum ada** berarti memang belum dibangun.
       kembali di akhir sesi, XP masuk penuh saat akhirnya benar.
 - [x] Streak aman bila sesi Day hari itu tuntas; 1 hari beku per
       minggu kalender; pesan saat streak putus bersifat menyemangati.
-      Chip streak bisa diketuk untuk rincian dan sisa hari beku.
+      Chip streak bisa diketuk untuk kalender minggu ini, rekor
+      streak terpanjang, dan sisa hari beku.
 - [x] Onboarding: sambutan maskot, pengenalan tombol tengah
       Kalender Berkilau, pilihan tujuan, jam belajar, tingkat awal,
       lalu tes penempatan 10 soal yang bisa dilewati. Hasil tes
@@ -34,18 +37,25 @@ diubah. **Belum ada** berarti memang belum dibangun.
       tombol tengah bulat Kalender Berkilau tanpa label teks dan
       berlencana Day berjalan, Progres, Profil.
 - [x] Beranda: kartu target 100 XP dengan lingkaran progres dan
-      segmen soal, kartu sesi hari ini, ringkasan perjalanan yang
-      bisa diketuk, dan misi harian.
+      segmen soal, kartu sesi hari ini dengan perkiraan waktu
+      mengikuti jumlah soal, tawaran ulangan kartu jatuh tempo,
+      ringkasan perjalanan yang bisa diketuk, dan misi harian.
 - [x] Perjalanan: peta Day 1–30 per tahap dengan status tuntas,
       dilewati lewat tes, hari ini, berikutnya, dan terkunci. Day
       bisa diketuk untuk rincian topik dan komposisi; mengulang Day
       lama tidak memberi XP harian dan tidak mengubah streak.
 - [x] Progres: box XP sesi terakhir bisa diketuk membuka total XP
       terkumpul dan grafik kumulatif; label grafik dua baris
-      ("Day" di atas, angka di bawah); ada pencapaian.
+      ("Day" di atas, angka di bawah); statistik kata dikuasai,
+      menit belajar minggu ini, dan rekor streak terpanjang;
+      5 pencapaian sesuai PRD (Day 1 Selesai, 7 Hari Streak,
+      100 Kata, Day 15, Day 30 Tuntas) tersimpan di progres.
 - [x] Kartu Kata: 102 kartu bisa dibalik, ada pelafalan, suara
       contoh (TTS perangkat), arti, contoh kalimat, dan penilaian
-      Ulang/Sulit/Bagus/Mudah.
+      Ulang/Sulit/Bagus/Mudah dengan jadwal ulangan SRS
+      1–3–7–14–30 hari. Kartu jatuh tempo diurutkan paling dulu,
+      sesudah itu kartu baru; lencana navigasi menunjukkan jumlah
+      jatuh tempo. Rincian Day juga menampilkan perkiraan waktu sesi.
 - [x] Soal bicara sejak Day 1 dengan contoh suara, penilaian
       sendiri, dan pilihan ketik ber-XP setara.
 - [x] Pengingat belajar lokal maksimal 1 kali sehari pada jam
@@ -68,29 +78,6 @@ diubah. **Belum ada** berarti memang belum dibangun.
 
 ## Berbeda — perlu keputusan Dimas
 
-- [ ] **Pencapaian:** aplikasi punya 4 (7 Hari Beruntun, Day 10
-      Tuntas, Berani Bicara, Day 30 Tuntas); PRD Bab 10 menyebut 5
-      (Day 1 selesai, 7 hari streak, 100 kata, Day 15, Day 30).
-      Mau disamakan ke daftar PRD atau pertahankan yang sekarang?
-- [ ] **Statistik Progres:** PRD Bab 6 menyebut "kata dikuasai" dan
-      "menit belajar minggu ini". Yang tampil sekarang: streak,
-      total XP, kartu diulang, sesi tuntas. Menit belajar butuh
-      pencatatan durasi sesi dulu.
-- [ ] **Rincian streak:** PRD Bab 10 menyebut kalender minggu ini
-      dan rekor streak terpanjang saat chip diketuk. Sekarang yang
-      tampil pesan rincian dan sisa hari beku; rekor terpanjang
-      belum dicatat aplikasi.
-- [ ] **Jadwal ulangan kartu (SRS):** penilaian kartu tersimpan,
-      tetapi jadwal pengulangan 1–3–7–14–30 hari (PRD Bab 6,
-      prioritas Wajib) belum berjalan; urutan kartu masih tetap dan
-      lencana Kartu Kata menunjukkan total kartu, bukan yang jatuh
-      tempo. Ini pekerjaan fitur berikutnya yang paling jelas.
-- [ ] **Ulangan jatuh tempo di Beranda:** PRD Bab 7–8 menyebut
-      ulangan ditawarkan di Beranda. Belum ada, menunggu SRS di
-      atas. (Kalender mini di Beranda memang sengaja diganti
-      ringkasan perjalanan sesuai keputusan prototype.)
-- [ ] **Perkiraan waktu sesi** (±5–8 menit, PRD Bab 7) belum
-      ditampilkan di kartu sesi Beranda; jumlah soal sudah tampil.
 - [ ] **Bahasa pertama Inggris** sudah dipakai di seluruh materi,
       mengikuti rekomendasi PRD; keputusan terbuka #1 di PRD belum
       dikunci resmi oleh Dimas.
@@ -140,3 +127,16 @@ diubah. **Belum ada** berarti memang belum dibangun.
   "terbuka" menjadi "sedang disiapkan", karena Day 31–60 belum ada.
 - Warna latar ikon adaptif Android diselaraskan ke hijau tema
   (#0a7d5f) dan ikon notifikasi dipasang di konfigurasi plugin.
+
+## Penutupan celah pada Milestone 8
+
+- Pencapaian dilengkapi menjadi 5 sesuai PRD dan tersimpan di
+  progres; pencapaian yang sudah terbuka tidak dicabut.
+- Statistik Progres memakai data nyata: kata dikuasai dari
+  penilaian terakhir Bagus/Mudah, menit belajar minggu ini dari
+  waktu sesi Day dan kartu kata, serta rekor streak terpanjang.
+- Jadwal ulangan kartu SRS 1–3–7–14–30 hari berjalan; ulangan
+  jatuh tempo ditawarkan di Beranda dan lencana navigasi
+  menunjukkan jumlah jatuh tempo.
+- Perkiraan waktu sesi tampil di kartu sesi Beranda dan rincian
+  Day, mengikuti jumlah soal hari itu.

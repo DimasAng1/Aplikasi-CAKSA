@@ -58,6 +58,20 @@ export function dayPlan(day: number): DayPlan {
   return { total, easy, medium, hard, speak, stage: DAY_STAGES[stageIndex] };
 }
 
+/**
+ * Perkiraan waktu satu sesi mengikuti jumlah soalnya. Rentangnya
+ * tetap di kisaran 5–8 menit sesuai PRD; sesi 15 soal terasa
+ * sedikit lebih panjang daripada sesi 10 soal.
+ */
+export function sessionEstimateLabel(day: number): string {
+  const total = dayPlan(day).total;
+  if (total >= 15) return 'sekitar 7–8 menit';
+  if (total === 14) return 'sekitar 6–8 menit';
+  if (total === 13) return 'sekitar 6–7 menit';
+  if (total === 12) return 'sekitar 5–7 menit';
+  return 'sekitar 5–6 menit';
+}
+
 export const initialProgress: ProgressState = {
   version: 2,
   onboardingComplete: false,
@@ -75,6 +89,9 @@ export const initialProgress: ProgressState = {
   xpToday: 0,
   xpTotal: 0,
   streak: 0,
+  longestStreak: 0,
+  achievements: [],
+  studySecondsByDate: {},
   freezeUsedDates: [],
   freezeNoticeDate: null,
   todayDone: false,
@@ -86,6 +103,7 @@ export const initialProgress: ProgressState = {
   cardIndex: 0,
   cardsDone: 0,
   cardRatings: {},
+  cardSchedule: {},
   darkMode: false,
   reminder: true,
   reminderAsked: false,

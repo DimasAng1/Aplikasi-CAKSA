@@ -7,6 +7,8 @@ Keadaan proyek saat ini:
 - Pengguna baru masuk layar sambutan CAKSA, memilih tujuan, jam belajar, dan tingkat awal.
 - Pengguna boleh mengikuti tes penempatan 10 soal atau langsung mulai Day 1.
 - Program Day 1–30 lengkap dengan 375 soal dan 102 kartu kata.
+- Kartu kata memakai jadwal ulangan 1–3–7–14–30 hari; kartu jatuh tempo tampil paling dulu dan ditawarkan di Beranda.
+- Progres menampilkan 5 pencapaian PRD, kata dikuasai, menit belajar minggu ini, dan rekor streak terpanjang.
 - Beranda, Perjalanan, Kartu Kata, Progres, dan Profil memakai progres nyata pengguna.
 - Streak, XP harian, dan pembukaan Day berikutnya mengikuti tanggal lokal di HP.
 - Hari beku mingguan menjaga streak saat satu hari terlewat.
@@ -62,6 +64,18 @@ Day sebelum titik mulai ditandai **dilewati lewat tes**, bukan sesi tuntas. Day 
 - Bila sesi belum tuntas saat tanggal berganti, Day, soal yang sudah beres, dan XP sesi tetap tersimpan. XP kalender hari baru mulai 0, jadi XP yang masuk pada tanggal penyelesaian bisa kurang dari 100 walaupun total sesi tetap 100 XP.
 - Sesudah Day 30 tuntas, program ditandai selesai dan semua Day tetap terbuka buat ulangan. Day 31–60 belum dibuat.
 
+## Kartu kata terjadwal, statistik, dan pencapaian
+
+- Jadwal ulangan kartu mengikuti jeda **1–3–7–14–30 hari**. Penilaian **Ulang** mengembalikan jeda ke 1 hari, **Sulit** menjaga jeda yang sama, **Bagus** naik satu anak tangga, dan **Mudah** naik dua anak tangga sampai mentok 30 hari. Tombol penilaian menampilkan jeda berikutnya buat kartu itu.
+- Antrean Kartu Kata mengurutkan kartu jatuh tempo paling dulu, sesudah itu kartu baru. Bila tidak ada kartu jatuh tempo dan tidak ada kartu baru, layar selesai menyebut tanggal ulangan berikutnya.
+- Beranda menawarkan ulangan jatuh tempo sebagai tambahan, bukan pengganti sesi Day. **Lencana Kartu Kata di navigasi bawah menunjukkan jumlah kartu jatuh tempo hari ini**, bukan total kartu, supaya angkanya langsung bisa ditindaklanjuti.
+- Penilaian kartu dari versi sebelum jadwal SRS berjalan dimigrasi menjadi jatuh tempo pada hari aplikasi dibuka, dengan jeda awal mengikuti penilaiannya.
+- **Kata dikuasai** dihitung dari kartu yang penilaian terakhirnya Bagus atau Mudah. Bila kartu itu kemudian dinilai Ulang atau Sulit, kata tersebut keluar dari hitungan sampai dinilai Bagus/Mudah kembali.
+- **Menit belajar minggu ini** mengakumulasi waktu duduk sesi Day (termasuk ulangan Day) dan waktu menilai kartu kata, dihitung Senin sampai Minggu berjalan. Satu duduk belajar dibatasi 30 menit dan satu kartu dibatasi 5 menit supaya aplikasi yang tertinggal terbuka tidak menggelembungkan angka.
+- **Rekor streak terpanjang** dicatat terpisah dan tetap tampil sesudah streak putus. Chip streak di Beranda membuka kalender minggu ini, rekor terpanjang, dan sisa hari beku.
+- Pencapaian mengikuti daftar PRD: **Day 1 Selesai, 7 Hari Streak, 100 Kata, Day 15, dan Day 30 Tuntas**. Day yang dilewati lewat tes penempatan dihitung terlewati buat pencapaian Day. Pencapaian yang sudah terbuka tersimpan di progres dan tidak dicabut.
+- Kartu sesi Beranda dan rincian Day menampilkan perkiraan waktu mengikuti jumlah soal: 15 soal sekitar 7–8 menit, 14 soal sekitar 6–8 menit, 13 soal sekitar 6–7 menit, 12 soal sekitar 5–7 menit, dan 10–11 soal sekitar 5–6 menit.
+
 ## Pengingat belajar
 
 - Pengingat adalah notifikasi lokal (bukan push jarak jauh), maksimal 1 kali sehari pada jam pilihan pengguna: pagi 07.00, siang 12.00, malam 19.00.
@@ -80,7 +94,7 @@ Saat aplikasi menemukan data lama `caksa-progress-v1` dan belum ada data `caksa-
 - pilihan mode gelap, suara, dan pengingat dipertahankan;
 - data lama dihapus sesudah data baru tersimpan.
 
-Tombol **Profil → Atur ulang progres dan sambutan** menghapus progres belajar, XP, streak, riwayat sesi, dan kartu kata, lalu mengembalikan pengguna ke layar sambutan. Mode gelap, suara, dan pengingat tetap dipertahankan. Tindakan ini meminta konfirmasi dulu.
+Tombol **Profil → Atur ulang progres dan sambutan** menghapus progres belajar, XP, streak, rekor streak, pencapaian, waktu belajar, riwayat sesi, dan jadwal kartu kata, lalu mengembalikan pengguna ke layar sambutan. Mode gelap, suara, dan pengingat tetap dipertahankan. Tindakan ini meminta konfirmasi dulu.
 
 ## Cara menjalankan di Expo Go
 
@@ -142,7 +156,7 @@ npm run export:android
 ```
 
 - `validate:content` memeriksa 375 soal, komposisi dan total 100 XP tiap Day, 102 kartu kata, serta 10 soal tes penempatan dan pemetaan Day mulainya.
-- `validate:progress` memeriksa pengguna baru, hasil tes, streak, hari beku mingguan (bolos pertama tertutup, bolos berikutnya pada minggu yang sama memutus streak, pergantian minggu, bolos berurutan), pergantian tanggal, sesi belum tuntas, dan migrasi data contoh lama.
+- `validate:progress` memeriksa pengguna baru, hasil tes, streak, hari beku mingguan (bolos pertama tertutup, bolos berikutnya pada minggu yang sama memutus streak, pergantian minggu, bolos berurutan), pergantian tanggal, sesi belum tuntas, rekor streak, 5 pencapaian, jadwal SRS 1–3–7–14–30 beserta antrean jatuh tempo, kata dikuasai, menit belajar minggu ini, perkiraan waktu sesi, migrasi penilaian kartu lama, dan migrasi data contoh lama.
 - `typecheck` memeriksa TypeScript.
 - `expo lint` memeriksa aturan kode proyek.
 - `export:android` membuktikan proyek bisa di-bundle untuk Android. Hasilnya masuk folder `dist-android` dan tidak perlu di-commit.
@@ -153,7 +167,7 @@ npm run export:android
 App.tsx                         Navigasi utama, penyimpanan lokal, dan lembar rincian
 src/data.ts                     Topik Day 1–30, komposisi XP, soal Day 12, kartu kata, tes penempatan
 src/exercises.ts                Soal Day 1–30 selain Day 12
-src/progress.ts                 Onboarding, migrasi, tanggal, streak, hari beku, penyelesaian sesi
+src/progress.ts                 Onboarding, migrasi, tanggal, streak, hari beku, SRS, statistik, pencapaian
 src/reminders.ts                Pengingat belajar lokal terjadwal
 src/theme.ts                    Warna dan font
 src/types.ts                    Tipe data TypeScript

@@ -2,7 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { dayPlan } from '../data';
-import { reachedDayCount } from '../progress';
+import {
+  formatStudyMinutes,
+  masteredWordCount,
+  reachedDayCount,
+  studySecondsThisWeek,
+} from '../progress';
 import type { Palette } from '../theme';
 import type { ProgressState } from '../types';
 import { AppText, Card, FlameIcon, SectionTitle } from '../components/ui';
@@ -41,12 +46,11 @@ export function ProgressScreen({
   const sessions = lastSessions(progress);
   const weekTotal = sessions.reduce((sum, session) => sum + session.xp, 0);
   const reachedDays = reachedDayCount(progress);
-  const earnedBadges = [
-    progress.streak >= 7,
-    progress.completedDayList.includes(10),
-    progress.completedDays >= 1,
-    progress.completedDayList.includes(30),
-  ].filter(Boolean).length;
+  const masteredWords = masteredWordCount(progress);
+  const studyMinutes = formatStudyMinutes(studySecondsThisWeek(progress));
+  const longestStreak = Math.max(progress.longestStreak ?? 0, progress.streak);
+  const unlocked = new Set(progress.achievements ?? []);
+  const earnedBadges = unlocked.size;
   const plan = dayPlan(progress.currentDay);
   const ramp = [1, 12, 30].map((day) => {
     const p = dayPlan(day);
@@ -191,6 +195,13 @@ export function ProgressScreen({
         <StatBox colors={colors} icon={<FlameIcon size={25} />} bg="#fff0e6" value={`${progress.streak} hari`} label="Streak kamu" />
         <StatBox
           colors={colors}
+          icon={<Ionicons name="trophy-outline" size={25} color="#d9930d" />}
+          bg="#fff3d6"
+          value={`${longestStreak} hari`}
+          label="Rekor streak terpanjang"
+        />
+        <StatBox
+          colors={colors}
           icon={<Ionicons name="flash" size={25} color="#d9930d" />}
           bg="#fff3d6"
           value={formatXp(progress.xpTotal)}
@@ -200,8 +211,15 @@ export function ProgressScreen({
           colors={colors}
           icon={<Ionicons name="book-outline" size={25} color={colors.primaryDark} />}
           bg={colors.primarySoft}
-          value={`${progress.cardsDone} kartu`}
-          label="Kartu diulang"
+          value={`${masteredWords} kata`}
+          label="Kata dikuasai"
+        />
+        <StatBox
+          colors={colors}
+          icon={<Ionicons name="time-outline" size={25} color="#0b84a0" />}
+          bg="#e0f4fa"
+          value={studyMinutes}
+          label="Menit belajar minggu ini"
         />
         <StatBox
           colors={colors}
@@ -212,32 +230,49 @@ export function ProgressScreen({
         />
       </View>
 
-      <SectionTitle title="Pencapaian kamu" right={`${earnedBadges} dari 4`} colors={colors} />
+      <SectionTitle title="Pencapaian kamu" right={`${earnedBadges} dari 5`} colors={colors} />
       <Card colors={colors}>
         <View style={styles.badges}>
-          <Badge colors={colors} icon={<FlameIcon size={28} muted={progress.streak < 7} />} bg="#fff3d6" label="7 Hari Beruntun" locked={progress.streak < 7} />
           <Badge
             colors={colors}
-            icon={<Ionicons name="medal-outline" size={29} color={colors.primaryDark} />}
+            icon={<Ionicons name="flag-outline" size={27} color={colors.primaryDark} />}
             bg={colors.primarySoft}
-            label="Day 10 Tuntas"
-            locked={!progress.completedDayList.includes(10)}
+            label="Day 1 Selesai"
+            locked={!unlocked.has('day-1')}
           />
           <Badge
             colors={colors}
-            icon={<Ionicons name="mic-outline" size={29} color="#0b84a0" />}
+            icon={<FlameIcon size={28} muted={!unlocked.has('streak-7')} />}
+            bg="#fff3d6"
+            label="7 Hari Streak"
+            locked={!unlocked.has('streak-7')}
+          />
+          <Badge
+            colors={colors}
+            icon={<Ionicons name="book-outline" size={27} color="#0b84a0" />}
             bg="#e0f4fa"
-            label="Berani Bicara"
-            locked={progress.completedDays < 1}
+            label="100 Kata"
+            locked={!unlocked.has('words-100')}
           />
           <Badge
             colors={colors}
-            icon={<Ionicons name="lock-closed-outline" size={27} color={colors.muted} />}
-            bg={colors.surface2}
+            icon={<Ionicons name="medal-outline" size={28} color={colors.primaryDark} />}
+            bg={colors.primarySoft}
+            label="Day 15"
+            locked={!unlocked.has('day-15')}
+          />
+          <Badge
+            colors={colors}
+            icon={<Ionicons name="trophy-outline" size={27} color="#d9930d" />}
+            bg="#fff3d6"
             label="Day 30 Tuntas"
-            locked={!progress.completedDayList.includes(30)}
+            locked={!unlocked.has('day-30')}
           />
         </View>
+        <AppText weight="semiBold" color={colors.muted} style={styles.bodyText}>
+          Kata dikuasai dihitung dari kartu yang penilaian terakhirnya Bagus atau Mudah.
+          Pencapaian yang sudah terbuka tetap tersimpan.
+        </AppText>
       </Card>
     </ScrollView>
   );
@@ -340,8 +375,8 @@ const styles = StyleSheet.create({
   statIcon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   statValue: { fontSize: 17 },
   statLabel: { marginTop: 2, fontSize: 12 },
-  badges: { flexDirection: 'row', gap: 10 },
+  badges: { flexDirection: 'row', gap: 6 },
   badge: { flex: 1, alignItems: 'center', gap: 8 },
-  badgeIcon: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
+  badgeIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   badgeLabel: { fontSize: 11.5, lineHeight: 15, textAlign: 'center' },
 });
