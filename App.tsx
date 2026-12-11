@@ -462,7 +462,7 @@ function DayDetailModal({
         <View style={styles.planRows}>
           {rows.map((row) => (
             <View key={row.label} style={styles.planRow}>
-              <TierChip difficulty={row.label} />
+              <TierChip colors={colors} difficulty={row.label} />
               <AppText weight="bold" color={colors.ink} style={styles.planRowText}>
                 {row.count} soal{' '}
                 <AppText weight="semiBold" color={colors.muted} style={styles.planRowSub}>
@@ -586,7 +586,7 @@ function XpDetailModal({
               <View key={`${bar.day}-${bar.date ?? 'current'}`} style={styles.cumulativeDay}>
                 <AppText
                   weight="extraBold"
-                  color={today ? '#b97e06' : colors.muted}
+                  color={today ? colors.chartToday : colors.muted}
                   style={styles.cumulativeValue}>
                   {formatXp(bar.cumulative)}
                 </AppText>
@@ -597,10 +597,10 @@ function XpDetailModal({
                   ]}
                 />
                 <View style={styles.dayLabel}>
-                  <AppText weight="bold" color={today ? '#b97e06' : colors.muted} style={styles.dayWord}>
+                  <AppText weight="bold" color={today ? colors.chartToday : colors.muted} style={styles.dayWord}>
                     Day
                   </AppText>
-                  <AppText weight="extraBold" color={today ? '#b97e06' : colors.muted} style={styles.dayNumber}>
+                  <AppText weight="extraBold" color={today ? colors.chartToday : colors.muted} style={styles.dayNumber}>
                     {bar.day}
                   </AppText>
                 </View>

@@ -11,6 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fonts, type Palette } from '../theme';
 import type { Difficulty, TabKey } from '../types';
 
@@ -20,15 +21,21 @@ export function AppText({
   weight = 'regular',
   color,
   numberOfLines,
+  adjustsFontSizeToFit,
 }: {
   children: React.ReactNode;
   style?: StyleProp<TextStyle>;
   weight?: keyof typeof fonts;
   color?: string;
   numberOfLines?: number;
+  adjustsFontSizeToFit?: boolean;
 }) {
   return (
-    <Text numberOfLines={numberOfLines} style={[{ fontFamily: fonts[weight], color }, style]}>
+    <Text
+      numberOfLines={numberOfLines}
+      adjustsFontSizeToFit={adjustsFontSizeToFit}
+      minimumFontScale={adjustsFontSizeToFit ? 0.72 : undefined}
+      style={[{ fontFamily: fonts[weight], color }, style]}>
       {children}
     </Text>
   );
@@ -81,7 +88,7 @@ export function PrimaryButton({
   onPress?: () => void;
   colors: Palette;
   disabled?: boolean;
-  variant?: 'primary' | 'ghost' | 'coral' | 'light';
+  variant?: 'primary' | 'ghost' | 'coral' | 'light' | 'white';
   style?: StyleProp<ViewStyle>;
 }) {
   const bg = disabled
@@ -90,11 +97,11 @@ export function PrimaryButton({
       ? colors.surface
       : variant === 'coral'
         ? colors.coral
-        : variant === 'light'
+        : variant === 'light' || variant === 'white'
           ? '#ffffff'
           : colors.primary;
-  const fg = disabled ? colors.muted : variant === 'ghost' ? colors.primaryDark : variant === 'light' ? '#5b3fd4' : '#fff';
-  const shadow = disabled ? colors.line : variant === 'ghost' ? colors.line : variant === 'coral' ? colors.coralDark : variant === 'light' ? '#d9d2f5' : colors.primaryDark;
+  const fg = disabled ? colors.muted : variant === 'ghost' || variant === 'white' ? colors.primaryDark : variant === 'light' ? '#5b3fd4' : '#fff';
+  const shadow = disabled ? colors.line : variant === 'ghost' ? colors.line : variant === 'coral' ? colors.coralDark : variant === 'light' ? '#d9d2f5' : variant === 'white' ? 'rgba(0,0,0,0.22)' : colors.primaryDark;
   return (
     <Pressable
       accessibilityRole="button"
@@ -266,8 +273,24 @@ const tierColors: Record<Difficulty, { bg: string; fg: string }> = {
   Bicara: { bg: '#ffe9e2', fg: '#c2410c' },
 };
 
-export function TierChip({ difficulty, label }: { difficulty: Difficulty; label?: string }) {
-  const c = tierColors[difficulty];
+const tierColorsDark: Record<Difficulty, { bg: string; fg: string }> = {
+  Mudah: { bg: '#173d30', fg: '#5eead4' },
+  Sedang: { bg: '#12333d', fg: '#7dd3e8' },
+  Sulit: { bg: '#2c1e4d', fg: '#c4b5fd' },
+  Bicara: { bg: '#3d2115', fg: '#fdba74' },
+};
+
+export function TierChip({
+  difficulty,
+  label,
+  colors,
+}: {
+  difficulty: Difficulty;
+  label?: string;
+  colors?: Palette;
+}) {
+  const dark = colors !== undefined && colors.bg === '#0e1a17';
+  const c = (dark ? tierColorsDark : tierColors)[difficulty];
   return (
     <View style={[styles.tierChip, { backgroundColor: c.bg }]}>
       <AppText weight="extraBold" color={c.fg} style={styles.tierText}>
@@ -288,10 +311,15 @@ export function SheetModal({
   colors: Palette;
   children: React.ReactNode;
 }) {
+  const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.sheetDim} onPress={onClose} accessibilityLabel="Tutup rincian" />
-      <View style={[styles.sheet, { backgroundColor: colors.surface }]}>
+      <View
+        style={[
+          styles.sheet,
+          { backgroundColor: colors.surface, paddingBottom: Math.max(28, insets.bottom + 16) },
+        ]}>
         <View style={[styles.grab, { backgroundColor: colors.line }]} />
         {children}
       </View>
@@ -340,12 +368,14 @@ export function BottomNav({
               key={item.key}
               accessibilityRole="button"
               accessibilityLabel={`Perjalanan 30 hari, sekarang Day ${currentDay}`}
+              accessibilityState={{ selected: active }}
               onPress={() => setTab(item.key)}
-              style={styles.navItem}>
+              style={({ pressed }) => [styles.navItem, { opacity: pressed ? 0.82 : 1 }]}>
               <View
                 style={[
                   styles.centerFab,
                   {
+                    borderColor: colors.bg,
                     backgroundColor: active ? colors.yellow : colors.primary,
                     shadowColor: active ? '#e0a81e' : colors.primaryDark,
                   },
@@ -373,10 +403,11 @@ export function BottomNav({
                 ? `Kartu Kata, ${cardBadge} kartu jatuh tempo hari ini`
                 : item.label
             }
+            accessibilityState={{ selected: active }}
             onPress={() => setTab(item.key)}
-            style={styles.navItem}>
-            <View>
-              <Ionicons name={item.icon} size={25} color={active ? colors.primary : colors.muted} />
+            style={({ pressed }) => [styles.navItem, { opacity: pressed ? 0.72 : 1 }]}>
+            <View style={[styles.navIconWrap, active && { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name={item.icon} size={25} color={active ? colors.primaryDark : colors.muted} />
               {item.key === 'cards' && cardBadge > 0 ? (
                 <View style={[styles.navBadge, { backgroundColor: colors.red }]}>
                   <AppText weight="extraBold" color="#fff" style={styles.navBadgeText}>
@@ -492,7 +523,14 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     gap: 3,
   },
-  navLabel: { fontSize: 11.5 },
+  navIconWrap: {
+    width: 52,
+    height: 32,
+    borderRadius: 99,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navLabel: { fontSize: 11.5, textAlign: 'center' },
   navBadge: {
     position: 'absolute',
     top: -7,
@@ -509,7 +547,8 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 31,
-    marginTop: -24,
+    borderWidth: 4,
+    marginTop: -30,
     alignItems: 'center',
     justifyContent: 'center',
     shadowOffset: { width: 0, height: 5 },

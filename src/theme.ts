@@ -16,6 +16,8 @@ export interface Palette {
   flameBg: string;
   flameBorder: string;
   flameText: string;
+  dangerSoft: string;
+  chartToday: string;
 }
 
 export const lightPalette: Palette = {
@@ -36,6 +38,8 @@ export const lightPalette: Palette = {
   flameBg: '#fff1e6',
   flameBorder: '#fed7aa',
   flameText: '#c2410c',
+  dangerSoft: '#fdecea',
+  chartToday: '#b97e06',
 };
 
 export const darkPalette: Palette = {
@@ -56,6 +60,8 @@ export const darkPalette: Palette = {
   flameBg: '#3a2415',
   flameBorder: '#7c3f16',
   flameText: '#fdba74',
+  dangerSoft: '#3d1d1a',
+  chartToday: '#ffc53d',
 };
 
 export const fonts = {

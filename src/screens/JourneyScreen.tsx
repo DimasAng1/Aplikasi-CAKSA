@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { DAY_STAGES, DAY_TOPICS, dayPlan } from '../data';
 import { reachedDayCount } from '../progress';
 import type { Palette } from '../theme';
@@ -32,6 +32,7 @@ export function JourneyScreen({
   const reachedDays = reachedDayCount(progress);
   const pct = Math.round((reachedDays / 30) * 100);
   const nextDay = Math.min(30, progress.currentDay + 1);
+  const { width } = useWindowDimensions();
 
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -44,16 +45,16 @@ export function JourneyScreen({
         </AppText>
       </View>
 
-      <Card colors={colors} style={styles.hero}>
+      <View style={[styles.hero, { shadowColor: '#08634d' }]}>
         <View style={styles.heroTop}>
           <View style={{ flex: 1 }}>
-            <AppText weight="extraBold" color={colors.primaryDark} style={styles.eyebrow}>
+            <AppText weight="extraBold" color="rgba(255,255,255,0.88)" style={styles.eyebrow}>
               Tahap {plan.stage} · Day {progress.currentDay}
             </AppText>
-            <AppText weight="extraBold" color={colors.ink} style={styles.heroTitle}>
+            <AppText weight="extraBold" color="#fff" style={styles.heroTitle}>
               {DAY_TOPICS[progress.currentDay - 1]}
             </AppText>
-            <AppText weight="semiBold" color={colors.muted} style={styles.heroText}>
+            <AppText weight="semiBold" color="rgba(255,255,255,0.94)" style={styles.heroText}>
               {progress.programComplete
                 ? 'Program 30 hari sudah tuntas. Semua Day tetap terbuka buat ulangan.'
                 : progress.todayDone
@@ -61,7 +62,7 @@ export function JourneyScreen({
                   : `${progress.questionsDone} dari ${plan.total} soal sudah beres · ${progress.sessionXp} dari 100 XP sesi terkumpul.`}
             </AppText>
           </View>
-          <Mascot size={78} />
+          <Mascot size={width < 360 ? 60 : 78} />
         </View>
         <View style={styles.heroStats}>
           <Stat colors={colors} text={`${progress.completedDays} sesi tuntas`} />
@@ -82,9 +83,10 @@ export function JourneyScreen({
                   : `Mulai Day ${progress.currentDay}`
           }
           colors={colors}
+          variant="white"
           onPress={progress.todayDone && !progress.programComplete ? () => onDayPress(nextDay) : onStart}
         />
-      </Card>
+      </View>
 
       <SectionTitle title="Peta Day 1–30" right={`${reachedDays} dari 30 terlewati`} colors={colors} />
       <Card colors={colors} style={styles.calendarCard}>
@@ -116,7 +118,7 @@ export function JourneyScreen({
                   <Pressable
                     key={day}
                     accessibilityRole="button"
-                    accessibilityLabel={`Day ${day}: ${DAY_TOPICS[day - 1]}`}
+                    accessibilityLabel={`Day ${day}: ${DAY_TOPICS[day - 1]}. ${status === 'done' ? 'Sudah tuntas' : status === 'skipped' ? 'Dilewati lewat tes' : status === 'current' ? 'Sesi hari ini' : status === 'next' ? 'Siap buat besok' : 'Masih terkunci'}`}
                     onPress={() => onDayPress(day)}
                     style={({ pressed }) => [
                       styles.dayCell,
@@ -135,7 +137,7 @@ export function JourneyScreen({
                     <AppText weight="extraBold" color={dayColors.fg} style={styles.dayNumber}>
                       {day}
                     </AppText>
-                    <AppText weight="extraBold" color={dayColors.fg} style={styles.daySmall}>
+                    <AppText weight="extraBold" color={dayColors.fg} style={styles.daySmall} numberOfLines={1} adjustsFontSizeToFit>
                       {status === 'current'
                         ? 'Hari ini'
                         : status === 'next'
@@ -173,10 +175,10 @@ export function JourneyScreen({
   );
 }
 
-function Stat({ colors, text }: { colors: Palette; text: string }) {
+function Stat({ text }: { colors: Palette; text: string }) {
   return (
-    <View style={[styles.stat, { backgroundColor: colors.surface2 }]}>
-      <AppText weight="extraBold" color={colors.ink} style={styles.statText}>
+    <View style={[styles.stat, { backgroundColor: 'rgba(255,255,255,0.16)', borderColor: 'rgba(255,255,255,0.24)' }]}>
+      <AppText weight="extraBold" color="#fff" style={styles.statText}>
         {text}
       </AppText>
     </View>
@@ -209,13 +211,21 @@ const styles = StyleSheet.create({
   greet: { marginTop: 14, marginBottom: 16 },
   title: { fontSize: 25, letterSpacing: -0.3 },
   sub: { marginTop: 4, fontSize: 14.5, lineHeight: 21 },
-  hero: { padding: 20 },
+  hero: {
+    padding: 20,
+    borderRadius: 24,
+    backgroundColor: '#0d9272',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 3,
+  },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   eyebrow: { fontSize: 11.5, letterSpacing: 0.7, textTransform: 'uppercase' },
   heroTitle: { marginTop: 3, fontSize: 21, lineHeight: 26 },
   heroText: { marginTop: 6, fontSize: 13.5, lineHeight: 20 },
   heroStats: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 16 },
-  stat: { borderRadius: 999, paddingHorizontal: 11, paddingVertical: 7 },
+  stat: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 11, paddingVertical: 7 },
   statText: { fontSize: 12 },
   calendarCard: { paddingHorizontal: 14, paddingVertical: 16 },
   stageHead: {
@@ -228,7 +238,7 @@ const styles = StyleSheet.create({
   },
   stageName: { fontSize: 13.5 },
   stageRange: { fontSize: 12 },
-  grid: { flexDirection: 'row', gap: 8 },
+  grid: { flexDirection: 'row', gap: 7 },
   dayCell: {
     flex: 1,
     minHeight: 62,
@@ -243,7 +253,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   dayNumber: { fontSize: 17, lineHeight: 20 },
-  daySmall: { fontSize: 10, lineHeight: 13 },
+  daySmall: { fontSize: 10, lineHeight: 13, paddingHorizontal: 2, textAlign: 'center' },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 16, marginHorizontal: 4 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   legendSwatch: { width: 13, height: 13, borderRadius: 5, borderWidth: 2 },

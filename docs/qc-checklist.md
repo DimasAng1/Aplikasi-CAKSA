@@ -5,6 +5,10 @@ Pemeriksaan menyeluruh aplikasi terhadap prototype UI yang disetujui
 Dilakukan pada Milestone 7 (persiapan rilis), 11 Desember 2026.
 Diperbarui pada Milestone 8: celah PRD yang tidak butuh keputusan
 pemilik sudah ditutup dan dipindahkan ke bagian Sudah sesuai.
+Diperbarui lagi pada penyempurnaan UI (backend ditunda atas
+keputusan Dimas): audit layar per layar terhadap prototype,
+perbaikan mode gelap, layar sempit, target ketuk, dan keadaan tepi;
+panduan mencoba di HP ada di `docs/coba-di-hp.md`.
 
 Cara membaca: **Sudah sesuai** berarti cocok dengan prototype/PRD.
 **Berbeda** berarti ada selisih yang perlu keputusan Dimas sebelum
@@ -144,3 +148,49 @@ diubah. **Belum ada** berarti memang belum dibangun.
   menunjukkan jumlah jatuh tempo.
 - Perkiraan waktu sesi tampil di kartu sesi Beranda dan rincian
   Day, mengikuti jumlah soal hari itu.
+
+## Penyempurnaan UI terhadap prototype
+
+Audit layar per layar (onboarding, Beranda, Kartu Kata, Perjalanan,
+sesi pelajaran, Progres, Profil, mode gelap) terhadap prototype
+yang disetujui. Yang diperbaiki:
+
+- Mode gelap: latar umpan balik jawaban salah, pilihan salah, dan
+  pasangan kata salah kini memakai warna gelap kemerahan (sebelumnya
+  latar terang dengan teks terang, susah dibaca). Chip tingkat
+  kesulitan punya varian gelap sesuai prototype. Label grafik hari
+  berjalan memakai kuning di mode gelap. Label chip streak mengikuti
+  warna api tema.
+- Layar sempit: baris atas Beranda (bendera, chip streak, chip hari
+  beku) tidak lagi berdesakan; kartu target menumpuk rapi di layar
+  di bawah 380px; label sel Day, kata kartu, dan arti kartu
+  mengecil otomatis bila panjang; baris jam pengingat di Profil
+  membungkus rapi; kotak statistik dan lencana pencapaian tidak
+  meluber.
+- Target ketuk: chip streak, chip hari beku, tombol bendera, tombol
+  kembali onboarding, tombol keluar pelajaran, chip jam pengingat,
+  dan tombol Yuk misi kini minimal sekitar 44px. Umpan balik ketuk
+  ditambah di navigasi bawah dan baris pengaturan Profil. Navigasi
+  aktif memakai pil hijau lembut di belakang ikon seperti prototype,
+  dan tombol tengah berbingkai warna latar.
+- Kesetiaan prototype: hero Perjalanan menjadi kartu hijau dengan
+  teks putih, pil statistik tembus pandang, dan tombol putih seperti
+  prototype; judul kartu target menjadi "Target Day N"; ikon ringkasan
+  perjalanan berbentuk lingkaran; tombol penilaian kartu kata
+  berwarna pekat; tombol speaker dan mikrofon mengikuti ukuran
+  prototype; ikon umpan balik sesi berupa lingkaran putih; petunjuk
+  "Lihat rincian" di Progres berbentuk pil; bilah kemajuan onboarding
+  dan gelembung sambutan mengikuti prototype.
+- Keadaan tepi: Profil tidak lagi menampilkan "Gabung sejak
+  Desember 2026" dan "Level A1" yang mengeras — sekarang menampilkan
+  Day dan tahap berjalan serta jumlah sesi tuntas. Subjudul Progres
+  pengguna baru menyemangati, bukan "0 sesi sudah tuntas". Pemisah
+  antar misi di Beranda tampil, dan tautan mati "Lihat lainnya"
+  dibuang. Panel bawah menghormati area aman HP, dan teks umpan
+  balik sesi yang panjang bisa digulir tanpa menutupi tombol lanjut.
+- Panduan mencoba aplikasi untuk Dimas ditulis di
+  `docs/coba-di-hp.md`, termasuk batasan Expo Go yang jujur
+  (ikon aplikasi, pengingat lokal, pengenalan suara, progres lokal).
+
+Yang tetap belum terverifikasi dari komputer ini: tampilan dan
+sentuhan di HP fisik. Itu bagian Dimas lewat panduan tersebut.

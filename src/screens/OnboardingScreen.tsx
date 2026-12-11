@@ -164,7 +164,7 @@ export function OnboardingScreen({
           <AppText weight="extraBold" color={colors.muted} style={styles.questionKind}>
             {exercise.kind}
           </AppText>
-          <TierChip difficulty={exercise.difficulty} label={`${exercise.difficulty} · tanpa XP`} />
+          <TierChip colors={colors} difficulty={exercise.difficulty} label={`${exercise.difficulty} · tanpa XP`} />
         </View>
         <AppText weight="extraBold" color={colors.ink} style={styles.questionTitle}>
           {exercise.title}
@@ -180,7 +180,7 @@ export function OnboardingScreen({
             colors={colors}
             style={[
               styles.feedbackCard,
-              { backgroundColor: feedback.ok ? colors.primarySoft : '#fdecea' },
+              { backgroundColor: feedback.ok ? colors.primarySoft : colors.dangerSoft },
             ]}>
             <AppText weight="extraBold" color={colors.ink} style={styles.feedbackTitle}>
               {feedback.ok ? 'Tepat banget!' : 'Belum pas, nggak apa-apa'}
@@ -539,19 +539,19 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 42 },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 22 },
   backButton: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: 14,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  backSpacer: { width: 42, height: 42 },
-  progressTrack: { flex: 1, height: 10, borderRadius: 99, overflow: 'hidden' },
+  backSpacer: { width: 44, height: 44 },
+  progressTrack: { flex: 1, height: 14, borderRadius: 99, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 99 },
   mascotRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   mascotRowSmall: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 },
-  bubble: { flex: 1, borderWidth: 2, borderRadius: 22, padding: 16 },
+  bubble: { flex: 1, borderWidth: 2, borderRadius: 22, borderBottomLeftRadius: 6, padding: 16 },
   bubbleText: { fontSize: 14.5, lineHeight: 22 },
   welcomeTitle: { marginTop: 24, fontSize: 29, lineHeight: 35, letterSpacing: -0.4 },
   welcomeSub: { marginTop: 9, fontSize: 15, lineHeight: 23 },

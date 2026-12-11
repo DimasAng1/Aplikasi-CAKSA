@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { DAY_TOPICS, dayPlan, sessionEstimateLabel } from '../data';
 import {
   addDaysToDateKey,
@@ -57,6 +57,8 @@ export function HomeScreen({
     progress.streakResetNoticeDate === localDateKey() && !progress.todayDone && !progress.programComplete;
   const freezeLeft = freezeRemainingThisWeek(progress);
   const dueCards = dueFlashcards(progress);
+  const { width } = useWindowDimensions();
+  const narrow = width < 380;
   const weekStart = weekStartKey(localDateKey());
   const weekLines = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
     .map((name, index) => {
@@ -137,7 +139,7 @@ export function HomeScreen({
           <AppText weight="extraBold" color={colors.flameText} style={styles.flameNumber}>
             {progress.streak}
           </AppText>
-          <AppText weight="extraBold" color="#ea580c" style={styles.flameLabel}>
+          <AppText weight="extraBold" color={colors.flameText} style={styles.flameLabel} numberOfLines={1} adjustsFontSizeToFit>
             {progress.todayDone || progress.programComplete
               ? 'hari streak'
               : progress.streak > 0
@@ -215,13 +217,13 @@ export function HomeScreen({
         </Card>
       ) : null}
 
-      <View style={[styles.goalCard, { shadowColor: '#08634d' }]}>
+      <View style={[styles.goalCard, narrow && styles.goalCardNarrow, { shadowColor: '#08634d' }]}>
         <View style={styles.goalCircle} />
         <ProgressRing value={progress.xpToday} total={100} colors={colors} />
         <View style={styles.goalBody}>
           <View style={styles.goalHead}>
             <AppText weight="extraBold" color="#fff" style={styles.goalTitle}>
-              Target hari ini
+              Target Day {progress.currentDay}
             </AppText>
             <View style={styles.pctBadge}>
               <AppText weight="extraBold" color="#fff" style={styles.pctText}>
@@ -277,12 +279,12 @@ export function HomeScreen({
           </View>
         </View>
         <View style={styles.tierRow}>
-          <TierChip difficulty="Mudah" label={`Mudah 5 XP ×${displayPlan.easy}`} />
-          <TierChip difficulty="Sedang" label={`Sedang 10 XP ×${displayPlan.medium}`} />
+          <TierChip colors={colors} difficulty="Mudah" label={`Mudah 5 XP ×${displayPlan.easy}`} />
+          <TierChip colors={colors} difficulty="Sedang" label={`Sedang 10 XP ×${displayPlan.medium}`} />
           {displayPlan.hard > 0 ? (
-            <TierChip difficulty="Sulit" label={`Sulit 15 XP ×${displayPlan.hard}`} />
+            <TierChip colors={colors} difficulty="Sulit" label={`Sulit 15 XP ×${displayPlan.hard}`} />
           ) : null}
-          <TierChip difficulty="Bicara" label={`Bicara 20 XP ×${displayPlan.speak}`} />
+          <TierChip colors={colors} difficulty="Bicara" label={`Bicara 20 XP ×${displayPlan.speak}`} />
         </View>
         <AppText weight="semiBold" color={colors.muted} style={styles.sessionNote}>
           {displayPlan.total} soal · {sessionEstimateLabel(displayDay)}. {progress.programComplete
@@ -361,7 +363,7 @@ export function HomeScreen({
         <Ionicons name="chevron-forward" size={22} color={colors.muted} />
       </Card>
 
-      <SectionTitle title="Misi seru hari ini" right="Lihat lainnya" colors={colors} />
+      <SectionTitle title="Misi seru hari ini" colors={colors} />
       <Card colors={colors} style={styles.missionCard}>
         <Mission
           colors={colors}
@@ -374,6 +376,7 @@ export function HomeScreen({
           barColor={colors.yellow}
         />
         <Mission
+          divider
           colors={colors}
           icon="locate-outline"
           iconBg={colors.primarySoft}
@@ -383,7 +386,7 @@ export function HomeScreen({
           ratio={progress.questionsDone / plan.total}
           barColor={colors.primary}
         />
-        <View style={[styles.mission, { borderTopColor: colors.line }]}>
+        <View style={[styles.mission, styles.missionDivider, { borderTopColor: colors.line }]}>
           <View style={[styles.missionIcon, { backgroundColor: '#e0f4fa' }]}>
             <Ionicons name="copy-outline" size={24} color="#0b84a0" />
           </View>
@@ -411,6 +414,7 @@ export function HomeScreen({
 }
 
 function Mission({
+  divider,
   colors,
   icon,
   iconBg,
@@ -428,9 +432,10 @@ function Mission({
   value: string;
   ratio: number;
   barColor: string;
+  divider?: boolean;
 }) {
   return (
-    <View style={[styles.mission, { borderTopColor: colors.line }]}>
+    <View style={[styles.mission, divider && styles.missionDivider, { borderTopColor: colors.line }]}>
       <View style={[styles.missionIcon, { backgroundColor: iconBg }]}>
         <Ionicons name={icon} size={24} color={iconColor} />
       </View>
@@ -451,10 +456,12 @@ function Mission({
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 118 },
-  topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 4 },
-  flagButton: { flexDirection: 'row', alignItems: 'center', gap: 7, padding: 8, borderRadius: 14 },
+  topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 4 },
+  flagButton: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 6, minHeight: 44, borderRadius: 14, flexShrink: 0 },
   flagText: { fontSize: 15 },
   flamePill: {
+    minHeight: 44,
+    flexShrink: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
@@ -470,8 +477,10 @@ const styles = StyleSheet.create({
   },
   flameNumber: { fontSize: 17 },
   flameLabel: { fontSize: 12.5 },
-  pillRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  pillRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1, justifyContent: 'flex-end' },
   freezePill: {
+    minHeight: 44,
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -500,6 +509,7 @@ const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 3,
   },
+  goalCardNarrow: { flexDirection: 'column', alignItems: 'center', gap: 14 },
   goalCircle: {
     position: 'absolute',
     right: -46,
@@ -509,7 +519,7 @@ const styles = StyleSheet.create({
     borderRadius: 75,
     backgroundColor: 'rgba(255,255,255,0.09)',
   },
-  goalBody: { flex: 1, minWidth: 0 },
+  goalBody: { flex: 1, minWidth: 0, alignSelf: 'stretch' },
   goalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   goalTitle: { fontSize: 18, letterSpacing: -0.2 },
   pctBadge: {
@@ -529,7 +539,7 @@ const styles = StyleSheet.create({
   sessionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
   eyebrow: { fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase' },
   sessionTitle: { marginTop: 2, fontSize: 20, lineHeight: 25 },
-  sessionMeta: { alignItems: 'flex-end' },
+  sessionMeta: { alignItems: 'flex-end', flexShrink: 0 },
   metaStrong: { fontSize: 14 },
   metaText: { fontSize: 12.5, lineHeight: 19 },
   tierRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 14, marginBottom: 6 },
@@ -540,13 +550,13 @@ const styles = StyleSheet.create({
   teaserIcon: {
     width: 52,
     height: 52,
-    borderRadius: 18,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
   },
   teaserHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-  teaserTitle: { fontSize: 16 },
-  teaserMeta: { fontSize: 12.5 },
+  teaserTitle: { flex: 1, fontSize: 16 },
+  teaserMeta: { fontSize: 12.5, flexShrink: 0 },
   bar: { height: 12, borderRadius: 99, overflow: 'hidden', marginTop: 9 },
   barFill: { height: '100%', borderRadius: 99 },
   teaserSub: { marginTop: 8, fontSize: 12.5, lineHeight: 18 },
@@ -556,8 +566,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     paddingVertical: 14,
-    borderTopWidth: 0,
   },
+  missionDivider: { borderTopWidth: 1 },
   missionIcon: {
     width: 46,
     height: 46,
@@ -568,6 +578,6 @@ const styles = StyleSheet.create({
   missionTitle: { fontSize: 15, lineHeight: 20 },
   missionSub: { marginTop: 2, fontSize: 13 },
   missionValue: { fontSize: 14 },
-  yukButton: { paddingHorizontal: 8, paddingVertical: 10 },
+  yukButton: { minWidth: 56, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   yukText: { fontSize: 15 },
 });

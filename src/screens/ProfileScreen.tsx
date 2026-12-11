@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { reminderPermissionGranted, requestReminderPermission } from '../reminders';
+import { dayPlan } from '../data';
 import type { Palette } from '../theme';
 import type { ProgressState, StudyTime } from '../types';
 import { AppText, Card, FlagUK, PrimaryButton, SectionTitle } from '../components/ui';
@@ -104,12 +105,14 @@ export function ProfileScreen({
             Pengguna CAKSA
           </AppText>
           <AppText weight="semiBold" color={colors.muted} style={styles.joined}>
-            Gabung sejak Desember 2026
+            {progress.programComplete
+              ? 'Program 30 hari sudah tuntas'
+              : `Sedang di Day ${progress.currentDay} · tahap ${dayPlan(progress.currentDay).stage}`}
           </AppText>
           <View style={[styles.levelChip, { backgroundColor: colors.primarySoft }]}>
             <FlagUK width={18} />
             <AppText weight="extraBold" color={colors.primaryDark} style={styles.levelText}>
-              Inggris · Level A1
+              Inggris · {progress.completedDays} sesi tuntas
             </AppText>
           </View>
         </View>
@@ -316,7 +319,11 @@ function SettingRow({
   );
   if (!onPress) return content;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      onPress={onPress}
+      style={({ pressed }) => ({ opacity: pressed ? 0.72 : 1 })}>
       {content}
     </Pressable>
   );
@@ -362,17 +369,19 @@ const styles = StyleSheet.create({
   rowSub: { marginTop: 2, fontSize: 12.5, lineHeight: 17 },
   timeRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 13,
     paddingVertical: 14,
     borderBottomWidth: 1,
   },
-  timeChips: { flexDirection: 'row', gap: 6 },
+  timeChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   timeChip: {
+    minHeight: 44,
+    justifyContent: 'center',
     borderWidth: 1.5,
     borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
   },
   timeChipText: { fontSize: 12.5 },
   resetButton: { marginTop: 24 },

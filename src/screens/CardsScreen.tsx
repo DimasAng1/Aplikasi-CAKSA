@@ -19,10 +19,10 @@ import type { CardRating, ProgressState } from '../types';
 import { AppText, Mascot } from '../components/ui';
 
 const ratings: { label: CardRating; bg: string; fg: string }[] = [
-  { label: 'Ulang', bg: '#ffe9e2', fg: '#c2410c' },
-  { label: 'Sulit', bg: '#fff3d6', fg: '#92600a' },
-  { label: 'Bagus', bg: '#e0f4fa', fg: '#0b84a0' },
-  { label: 'Mudah', bg: '#d3f2e4', fg: '#0a7d5f' },
+  { label: 'Ulang', bg: '#e85a3c', fg: '#ffffff' },
+  { label: 'Sulit', bg: '#d97706', fg: '#ffffff' },
+  { label: 'Bagus', bg: '#0a7d5f', fg: '#ffffff' },
+  { label: 'Mudah', bg: '#0b84a0', fg: '#ffffff' },
 ];
 
 const MONTHS = [
@@ -151,7 +151,7 @@ export function CardsScreen({
           <AppText weight="extraBold" color="rgba(255,255,255,0.82)" style={styles.tag}>
             {schedule ? 'Jatuh tempo hari ini' : 'Kartu baru'} · Bahasa Inggris
           </AppText>
-          <AppText weight="extraBold" color="#fff" style={styles.word}>
+          <AppText weight="extraBold" color="#fff" style={styles.word} numberOfLines={2} adjustsFontSizeToFit>
             {card.word}
           </AppText>
           <AppText weight="semiBold" color="rgba(255,255,255,0.82)" style={styles.phonetic}>
@@ -189,7 +189,7 @@ export function CardsScreen({
           <AppText weight="extraBold" color={colors.muted} style={styles.tag}>
             Artinya
           </AppText>
-          <AppText weight="extraBold" color={colors.ink} style={styles.meaning}>
+          <AppText weight="extraBold" color={colors.ink} style={styles.meaning} numberOfLines={2} adjustsFontSizeToFit>
             {card.meaning}
           </AppText>
           <View style={[styles.exampleBox, { backgroundColor: colors.surface2 }]}>
@@ -253,11 +253,11 @@ const styles = StyleSheet.create({
   greet: { marginTop: 14, marginBottom: 16 },
   title: { fontSize: 25, letterSpacing: -0.3 },
   sub: { marginTop: 4, fontSize: 14.5, lineHeight: 21 },
-  metaRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginBottom: 10 },
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6, marginBottom: 10 },
   meta: { fontSize: 13 },
   bar: { height: 12, borderRadius: 99, overflow: 'hidden', marginBottom: 20 },
   barFill: { height: '100%', borderRadius: 99 },
-  flipWrap: { height: 390 },
+  flipWrap: { height: 368 },
   face: {
     position: 'absolute',
     top: 0,
@@ -272,13 +272,13 @@ const styles = StyleSheet.create({
   },
   front: { backgroundColor: '#0d9272' },
   back: { borderWidth: 2 },
-  tag: { fontSize: 12, letterSpacing: 1, textTransform: 'uppercase' },
-  word: { marginTop: 18, fontSize: 44, lineHeight: 50, textAlign: 'center' },
-  phonetic: { marginTop: 8, fontSize: 16 },
+  tag: { fontSize: 12, letterSpacing: 1, textTransform: 'uppercase', textAlign: 'center' },
+  word: { marginTop: 18, fontSize: 42, lineHeight: 48, textAlign: 'center' },
+  phonetic: { marginTop: 8, fontSize: 16, textAlign: 'center' },
   speaker: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 74,
+    height: 64,
+    borderRadius: 20,
     marginTop: 24,
     alignItems: 'center',
     justifyContent: 'center',
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   },
   hint: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 28 },
   hintText: { fontSize: 13 },
-  meaning: { marginTop: 18, fontSize: 34, lineHeight: 40, textAlign: 'center' },
+  meaning: { marginTop: 18, fontSize: 30, lineHeight: 36, textAlign: 'center' },
   exampleBox: { width: '100%', borderRadius: 20, padding: 18, marginTop: 26, alignItems: 'center' },
   example: { fontSize: 17, lineHeight: 24, textAlign: 'center' },
   exampleId: { marginTop: 5, fontSize: 14, lineHeight: 20, textAlign: 'center' },
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 4,
   },
-  ratingLabel: { fontSize: 14 },
+  ratingLabel: { fontSize: 14, textAlign: 'center' },
   ratingSub: { marginTop: 3, fontSize: 11 },
   question: { marginTop: 16, textAlign: 'center', fontSize: 13.5, lineHeight: 20 },
   doneTitle: { marginTop: 22, fontSize: 24, textAlign: 'center' },

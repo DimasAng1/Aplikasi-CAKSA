@@ -205,7 +205,7 @@ export function LessonScreen({
             labelColor="#fff"
           />
           <DoneStat
-            bg="#f97316"
+            bg="#c2410c"
             label="Streak"
             value={`${streakShown} hari`}
             icon={<FlameIcon size={21} />}
@@ -256,7 +256,7 @@ export function LessonScreen({
               ? `Soal ulangan · ${exercise.kind}`
               : `Soal ${exerciseIndex + 1} dari ${totalQuestions} · ${exercise.kind}`}
           </AppText>
-          <TierChip difficulty={exercise.difficulty} label={`${exercise.difficulty} · +${exercise.xp} XP`} />
+          <TierChip colors={colors} difficulty={exercise.difficulty} label={`${exercise.difficulty} · +${exercise.xp} XP`} />
         </View>
         <AppText weight="extraBold" color={colors.ink} style={styles.questionTitle}>
           {exercise.title}
@@ -275,22 +275,25 @@ export function LessonScreen({
           style={[
             styles.feedback,
             {
-              backgroundColor: feedback.ok ? colors.primarySoft : '#fdecea',
+              backgroundColor: feedback.ok ? colors.primarySoft : colors.dangerSoft,
               borderTopColor: feedback.ok ? colors.primary : colors.red,
             },
           ]}>
+          <ScrollView showsVerticalScrollIndicator={false} style={styles.feedbackScroll}>
           <View style={styles.feedbackHead}>
             <View
-              style={[
-                styles.feedbackIcon,
-                { backgroundColor: feedback.ok ? colors.primary : colors.red },
-              ]}>
-              <Ionicons name={feedback.ok ? 'checkmark' : 'close'} size={21} color="#fff" />
+              style={[styles.feedbackIcon, { backgroundColor: colors.surface }]}>
+              <Ionicons
+                name={feedback.ok ? 'checkmark' : 'close'}
+                size={24}
+                color={feedback.ok ? colors.primaryDark : colors.red}
+              />
             </View>
             <AppText weight="extraBold" color={colors.ink} style={styles.feedbackTitle}>
               {feedback.ok ? praiseFor(pointer) : 'Hampir! Belum pas'}
             </AppText>
             <TierChip
+              colors={colors}
               difficulty={feedback.exercise.difficulty}
               label={feedback.ok ? `+${feedback.exercise.xp} XP` : 'Coba di akhir sesi'}
             />
@@ -303,6 +306,7 @@ export function LessonScreen({
                 ? ' Soal bicara diganti latihan setara, jadi XP-nya tetap sama.'
                 : ''}
           </AppText>
+          </ScrollView>
           <PrimaryButton
             title={pointer + 1 >= queue.length && feedback.ok ? 'Lihat hasil sesi' : 'Lanjut, yuk'}
             colors={colors}
@@ -453,7 +457,7 @@ function ChoiceExercise({
               style={({ pressed }) => [
                 styles.option,
                 {
-                  backgroundColor: isAnswer || selected ? colors.primarySoft : isWrong ? '#fdecea' : colors.surface,
+                  backgroundColor: isAnswer || selected ? colors.primarySoft : isWrong ? colors.dangerSoft : colors.surface,
                   borderColor: isAnswer || selected ? colors.primary : isWrong ? colors.red : colors.line,
                   transform: [{ translateY: pressed ? 2 : 0 }],
                 },
@@ -624,7 +628,7 @@ function MatchExercise({
     backgroundColor: done.has(index)
       ? colors.primarySoft
       : isWrong
-        ? '#fdecea'
+        ? colors.dangerSoft
         : selected
           ? colors.primarySoft
           : colors.surface,
@@ -765,9 +769,9 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 190 },
   lessonTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   iconButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -796,8 +800,8 @@ const styles = StyleSheet.create({
   questionTitle: { fontSize: 24, lineHeight: 31, marginBottom: 20 },
   speakerRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 22 },
   speakerButton: {
-    width: 58,
-    height: 58,
+    width: 74,
+    height: 64,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
@@ -806,9 +810,9 @@ const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 3,
   },
-  slowButton: { width: 58, borderWidth: 2, shadowOpacity: 0, elevation: 0 },
+  slowButton: { width: 56, borderWidth: 2, shadowOpacity: 0, elevation: 0 },
   slowText: { fontSize: 10, marginTop: 1 },
-  phrase: { fontSize: 21, lineHeight: 27 },
+  phrase: { fontSize: 21, lineHeight: 27, flexShrink: 1 },
   phraseSub: { marginTop: 4, fontSize: 14, lineHeight: 20 },
   listenHint: { fontSize: 15, lineHeight: 22 },
   answers: { gap: 12 },
@@ -833,7 +837,7 @@ const styles = StyleSheet.create({
   },
   optionKeyText: { fontSize: 13 },
   optionText: { flex: 1, fontSize: 16, lineHeight: 22 },
-  checkButton: { marginTop: 24 },
+  checkButton: { marginTop: 24, alignSelf: 'stretch' },
   buildSub: { marginTop: -8, marginBottom: 18, fontSize: 15, lineHeight: 22 },
   buildZone: {
     minHeight: 92,
@@ -871,9 +875,9 @@ const styles = StyleSheet.create({
   matchText: { fontSize: 15, textAlign: 'center' },
   micWrap: { alignItems: 'center', marginTop: 8 },
   micButton: {
-    width: 92,
-    height: 92,
-    borderRadius: 46,
+    width: 104,
+    height: 104,
+    borderRadius: 52,
     alignItems: 'center',
     justifyContent: 'center',
     shadowOffset: { width: 0, height: 5 },
@@ -903,12 +907,14 @@ const styles = StyleSheet.create({
     borderTopWidth: 3,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
+    maxHeight: '64%',
     paddingHorizontal: 22,
     paddingTop: 20,
     paddingBottom: 28,
   },
+  feedbackScroll: { flexShrink: 1 },
   feedbackHead: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  feedbackIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  feedbackIcon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   feedbackTitle: { flex: 1, fontSize: 19 },
   feedbackText: { marginTop: 12, marginBottom: 18, fontSize: 14.5, lineHeight: 22 },
   doneContent: { alignItems: 'center', paddingTop: 58, paddingBottom: 48 },

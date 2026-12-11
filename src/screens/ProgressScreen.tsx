@@ -64,11 +64,9 @@ export function ProgressScreen({
           Progres kamu
         </AppText>
         <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
-          {progress.completedDays} sesi sudah tuntas
-          {progress.skippedDays.length > 0
-            ? ` dan ${progress.skippedDays.length} Day dilewati lewat tes`
-            : ''}
-          . Garis finisnya makin kelihatan!
+          {progress.completedDays === 0 && progress.skippedDays.length === 0
+            ? 'Perjalananmu baru dimulai. Sesi pertama yang tuntas akan mengisi halaman ini.'
+            : `${progress.completedDays} sesi sudah tuntas${progress.skippedDays.length > 0 ? ` dan ${progress.skippedDays.length} Day dilewati lewat tes` : ''}. Garis finisnya makin kelihatan!`}
         </AppText>
       </View>
 
@@ -106,7 +104,7 @@ export function ProgressScreen({
             <AppText weight="extraBold" color={colors.ink} style={styles.cardTitle}>
               XP sesi terakhir
             </AppText>
-            <View style={styles.tapHint}>
+            <View style={[styles.tapHint, { backgroundColor: colors.primarySoft }]}>
               <AppText weight="extraBold" color={colors.primaryDark} style={styles.tapHintText}>
                 Lihat rincian
               </AppText>
@@ -123,7 +121,7 @@ export function ProgressScreen({
                 <View key={session.day} style={styles.chartDay}>
                   <AppText
                     weight="extraBold"
-                    color={today ? '#b97e06' : colors.muted}
+                    color={today ? colors.chartToday : colors.primaryDark}
                     style={styles.chartValue}>
                     {session.xp}
                   </AppText>
@@ -137,10 +135,10 @@ export function ProgressScreen({
                     ]}
                   />
                   <View style={styles.dayLabel}>
-                    <AppText weight="bold" color={today ? '#b97e06' : colors.muted} style={styles.dayWord}>
+                    <AppText weight="bold" color={today ? colors.chartToday : colors.muted} style={styles.dayWord}>
                       Day
                     </AppText>
-                    <AppText weight="extraBold" color={today ? '#b97e06' : colors.muted} style={styles.dayNumber}>
+                    <AppText weight="extraBold" color={today ? colors.chartToday : colors.muted} style={styles.dayNumber}>
                       {session.day}
                     </AppText>
                   </View>
@@ -341,7 +339,7 @@ const styles = StyleSheet.create({
   barFill: { height: '100%', borderRadius: 99 },
   bodyText: { marginTop: 12, fontSize: 13, lineHeight: 20 },
   xpCard: { marginTop: 14 },
-  tapHint: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  tapHint: { flexDirection: 'row', alignItems: 'center', gap: 2, borderRadius: 999, paddingLeft: 12, paddingRight: 8, paddingVertical: 6 },
   tapHintText: { fontSize: 13 },
   xpSub: { marginTop: 5, fontSize: 13, lineHeight: 19 },
   chart: {
@@ -361,11 +359,11 @@ const styles = StyleSheet.create({
   rampRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   rampDay: { width: 48, fontSize: 13.5 },
   rampBar: { flex: 1 },
-  rampMeta: { width: 112 },
+  rampMeta: { width: 104, flexShrink: 0 },
   rampMetaText: { fontSize: 11.5, lineHeight: 16 },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 14 },
   statBox: {
-    width: '48.5%',
+    flexBasis: '47%',
     flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -375,8 +373,8 @@ const styles = StyleSheet.create({
   statIcon: { width: 46, height: 46, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   statValue: { fontSize: 17 },
   statLabel: { marginTop: 2, fontSize: 12 },
-  badges: { flexDirection: 'row', gap: 6 },
+  badges: { flexDirection: 'row', gap: 4 },
   badge: { flex: 1, alignItems: 'center', gap: 8 },
-  badgeIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  badgeIcon: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   badgeLabel: { fontSize: 11.5, lineHeight: 15, textAlign: 'center' },
 });
