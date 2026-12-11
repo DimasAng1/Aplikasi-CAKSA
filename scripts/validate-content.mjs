@@ -45,8 +45,8 @@ const playableDays = [];
 for (let day = 1; day <= 30; day += 1) {
   if (hasExercises(day)) playableDays.push(day);
 }
-// Day 1–20 wajib lengkap; Day 21–30 belum ditulis di milestone ini.
-for (let day = 1; day <= 20; day += 1) {
+// Day 1–30 wajib lengkap: seluruh program 375 soal.
+for (let day = 1; day <= 30; day += 1) {
   check(hasExercises(day), `Day ${day} (${DAY_TOPICS[day - 1]}) belum punya soal`);
 }
 
@@ -119,7 +119,10 @@ for (const day of playableDays) {
     if (exercise.type === 'speak') {
       check(exercise.difficulty === 'Bicara', `${at}: soal bicara harus tingkat Bicara`);
       check(Boolean(exercise.phrase?.trim() && exercise.sub?.trim()), `${at}: kalimat bicara atau artinya kosong`);
-      check(index === exercises.length - 1, `${at}: soal bicara harus paling akhir`);
+      check(
+        index >= exercises.length - plan.speak,
+        `${at}: soal bicara harus berada di bagian akhir sesi`,
+      );
     }
   });
 
@@ -129,6 +132,9 @@ for (const day of playableDays) {
   check(counts.Bicara === plan.speak, `${label}: soal bicara ${counts.Bicara}, harusnya ${plan.speak}`);
   check(xpTotal === 100, `${label}: total XP ${xpTotal}, harusnya tepat 100`);
 }
+
+check(playableDays.length === 30, `Day yang bisa dimainkan ${playableDays.length}, harusnya 30`);
+check(totalExercises === 375, `Total soal ${totalExercises}, harusnya tepat 375`);
 
 // Kartu kata: semua kolom terisi dan tidak ada kata dobel.
 const seenWords = new Set();
@@ -141,6 +147,8 @@ for (const card of FLASHCARDS) {
   seenWords.add(key);
   check(!/\blagi\b/i.test(JSON.stringify(card)), `Kartu kata "${card.word}": ada kata "lagi" yang dihindari`);
 }
+
+check(FLASHCARDS.length === 102, `Jumlah kartu kata ${FLASHCARDS.length}, harusnya 102`);
 
 if (errors.length > 0) {
   console.error(`Validasi konten GAGAL (${errors.length} masalah):`);
