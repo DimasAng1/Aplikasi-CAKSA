@@ -75,6 +75,8 @@ export const initialProgress: ProgressState = {
   xpToday: 0,
   xpTotal: 0,
   streak: 0,
+  freezeUsedDates: [],
+  freezeNoticeDate: null,
   todayDone: false,
   programComplete: false,
   lastActiveDate: null,
@@ -86,6 +88,7 @@ export const initialProgress: ProgressState = {
   cardRatings: {},
   darkMode: false,
   reminder: true,
+  reminderAsked: false,
   sound: true,
 };
 

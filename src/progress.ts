@@ -28,6 +28,32 @@ function uniqueSortedDays(days: number[]): number[] {
   return [...new Set(days.filter((day) => day >= 1 && day <= 30))].sort((a, b) => a - b);
 }
 
+/** Tanggal Senin pada minggu kalender yang memuat dateKey. */
+export function weekStartKey(dateKey: string): string {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  const sinceMonday = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - sinceMonday);
+  return localDateKey(date);
+}
+
+/**
+ * Jatah hari beku: 1 per minggu kalender (Senin–Minggu), sesuai PRD.
+ * Hari beku terpakai otomatis saat satu tanggal penuh lewat tanpa
+ * sesi tuntas, jadi streak tidak putus. Sisa jatah minggu ini 1
+ * bila belum ada hari beku terpakai pada minggu yang sama.
+ */
+export function freezeRemainingThisWeek(
+  progress: ProgressState,
+  todayKey = localDateKey(),
+): number {
+  const week = weekStartKey(todayKey);
+  const usedThisWeek = (progress.freezeUsedDates ?? []).some(
+    (dateKey) => weekStartKey(dateKey) === week,
+  );
+  return usedThisWeek ? 0 : 1;
+}
+
 export function reachedDayCount(progress: ProgressState): number {
   return uniqueSortedDays([...progress.completedDayList, ...progress.skippedDays]).length;
 }
@@ -42,6 +68,7 @@ export function migrateLegacyProgress(saved: Partial<ProgressState> | null): Pro
     ...initialProgress,
     darkMode: saved?.darkMode ?? initialProgress.darkMode,
     reminder: saved?.reminder ?? initialProgress.reminder,
+    reminderAsked: saved?.reminderAsked ?? initialProgress.reminderAsked,
     sound: saved?.sound ?? initialProgress.sound,
   };
 }
@@ -56,6 +83,7 @@ export function finishOnboarding(
     ...initialProgress,
     darkMode: current.darkMode,
     reminder: current.reminder,
+    reminderAsked: current.reminderAsked,
     sound: current.sound,
     onboardingComplete: true,
     goal: choices.goal,
@@ -76,9 +104,13 @@ export function finishOnboarding(
  * - Sesi yang belum tuntas tetap Day yang sama; soal dan XP sesi
  *   yang sudah terkumpul tidak hilang, sedangkan XP kalender hari
  *   ini mulai dari 0.
- * - Bila kemarin tidak ada sesi tuntas, streak kembali ke 0 dan
- *   aplikasi menampilkan pesan penyemangat. Urutan Day tidak
- *   berubah, jadi tidak ada lubang pada perjalanan belajar.
+ * - Bila tanggal penuh lewat tanpa sesi tuntas, jatah hari beku
+ *   minggu kalender itu (1 per minggu) terpakai otomatis dan
+ *   streak tetap jalan. Bila jatah minggu itu sudah habis dan
+ *   masih ada tanggal terlewat yang tidak tertutup hari beku,
+ *   streak kembali ke 0 dan aplikasi menampilkan pesan
+ *   penyemangat. Urutan Day tidak berubah, jadi tidak ada lubang
+ *   pada perjalanan belajar.
  */
 export function normalizeProgressForDate(
   progress: ProgressState,
@@ -119,17 +151,44 @@ export function normalizeProgressForDate(
     };
   }
 
-  if (
-    !completedToday &&
-    next.lastCompletedDate !== null &&
-    next.lastCompletedDate !== yesterdayKey &&
-    next.streak > 0
-  ) {
-    next = {
-      ...next,
-      streak: 0,
-      streakResetNoticeDate: todayKey,
-    };
+  if (!completedToday && next.lastCompletedDate !== null && next.streak > 0) {
+    // Tanggal yang sudah lewat penuh sejak sesi tuntas terakhir,
+    // dari hari sesudahnya sampai kemarin. Hari ini belum dihitung
+    // terlewat karena sesi hari ini masih bisa dituntaskan.
+    let freezeUsedDates = [...new Set(next.freezeUsedDates ?? [])].sort();
+    let newlyUsed = false;
+    let uncovered = false;
+    let missedKey = addDaysToDateKey(next.lastCompletedDate, 1);
+    while (missedKey <= yesterdayKey) {
+      if (!freezeUsedDates.includes(missedKey)) {
+        const week = weekStartKey(missedKey);
+        const weekAlreadyUsed = freezeUsedDates.some(
+          (usedKey) => weekStartKey(usedKey) === week,
+        );
+        if (weekAlreadyUsed) {
+          uncovered = true;
+          break;
+        }
+        freezeUsedDates = [...freezeUsedDates, missedKey].sort();
+        newlyUsed = true;
+      }
+      missedKey = addDaysToDateKey(missedKey, 1);
+    }
+    // Simpan catatan hari beku 12 minggu terakhir saja.
+    const pruneBefore = addDaysToDateKey(todayKey, -84);
+    freezeUsedDates = freezeUsedDates.filter((dateKey) => dateKey >= pruneBefore);
+    if (uncovered) {
+      next = {
+        ...next,
+        streak: 0,
+        streakResetNoticeDate: todayKey,
+        freezeUsedDates,
+      };
+    } else if (newlyUsed) {
+      next = { ...next, freezeUsedDates, freezeNoticeDate: todayKey };
+    } else {
+      next = { ...next, freezeUsedDates };
+    }
   }
 
   return next;
@@ -149,9 +208,10 @@ export function completeCurrentDay(
   const normalized = normalizeProgressForDate(progress, todayKey);
   if (normalized.todayDone || normalized.programComplete) return normalized;
 
-  const yesterdayKey = addDaysToDateKey(todayKey, -1);
-  const streak =
-    normalized.lastCompletedDate === yesterdayKey ? normalized.streak + 1 : 1;
+  // Streak yang masih hidup sesudah penyesuaian tanggal berarti
+  // kemarin tuntas atau tertutup hari beku, jadi sesi hari ini
+  // menambahnya. Hari beku menjaga streak, bukan menambahnya.
+  const streak = normalized.streak > 0 ? normalized.streak + 1 : 1;
   const completedDayList = uniqueSortedDays([
     ...normalized.completedDayList,
     normalized.currentDay,
@@ -174,6 +234,7 @@ export function completeCurrentDay(
     lastActiveDate: todayKey,
     lastCompletedDate: todayKey,
     streakResetNoticeDate: null,
+    freezeNoticeDate: null,
     sessionHistory: alreadyInHistory
       ? normalized.sessionHistory
       : [

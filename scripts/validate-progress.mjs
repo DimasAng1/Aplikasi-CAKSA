@@ -31,9 +31,11 @@ async function loadProgressLogic() {
 const {
   completeCurrentDay,
   finishOnboarding,
+  freezeRemainingThisWeek,
   initialProgress,
   migrateLegacyProgress,
   normalizeProgressForDate,
+  weekStartKey,
 } = await loadProgressLogic();
 
 const errors = [];
@@ -85,14 +87,78 @@ check(nextDay.streak === 1, 'Streak kemarin harus bertahan pada pagi berikutnya'
 const secondDone = completeCurrentDay(nextDay, 100, '2026-12-12');
 check(secondDone.streak === 2, 'Dua hari beruntun harus membuat streak 2');
 
-// Melewati satu tanggal penuh membuat streak kembali 0, Day tetap lanjut.
+// Melewati satu tanggal penuh memakai hari beku minggu itu dan
+// streak tetap jalan. Sesi tuntas terakhir Sabtu 12 Des 2026,
+// Minggu 13 Des terlewat, pengguna kembali Senin 14 Des.
+check(weekStartKey('2026-12-13') === '2026-12-07', 'Minggu kalender harus mulai Senin');
+check(weekStartKey('2026-12-14') === '2026-12-14', 'Senin adalah awal minggunya sendiri');
 const afterMissedDay = normalizeProgressForDate(secondDone, '2026-12-14');
 check(afterMissedDay.currentDay === 13, 'Day berikutnya tetap Day 13 sesudah satu hari terlewat');
-check(afterMissedDay.streak === 0, 'Streak harus kembali 0 sesudah satu hari tanpa sesi tuntas');
+check(afterMissedDay.streak === 2, 'Hari beku harus menjaga streak tetap 2');
+check(same(afterMissedDay.freezeUsedDates, ['2026-12-13']), 'Hari beku harus tercatat terpakai pada Minggu 13 Des');
+check(afterMissedDay.freezeNoticeDate === '2026-12-14', 'Pesan hari beku harus muncul pada hari pengguna kembali');
 check(
-  afterMissedDay.streakResetNoticeDate === '2026-12-14',
+  freezeRemainingThisWeek(afterMissedDay, '2026-12-14') === 1,
+  'Minggu baru mulai Senin, jadi jatah hari beku segar kembali',
+);
+// Menyesuaikan tanggal yang sama berulang kali tidak memakai
+// hari beku dua kali.
+const afterMissedAgain = normalizeProgressForDate(afterMissedDay, '2026-12-14');
+check(same(afterMissedAgain.freezeUsedDates, ['2026-12-13']), 'Hari beku tidak boleh terpakai dobel');
+check(afterMissedAgain.streak === 2, 'Streak harus tetap 2 pada penyesuaian berulang');
+
+// Sesi tuntas sesudah hari beku menambah streak seperti biasa.
+const mondayDone = completeCurrentDay(afterMissedDay, 100, '2026-12-14');
+check(mondayDone.streak === 3, 'Sesi tuntas sesudah hari beku harus membuat streak 3');
+check(mondayDone.freezeNoticeDate === null, 'Pesan hari beku hilang sesudah sesi tuntas');
+
+// Bolos Selasa 15 Des memakai jatah minggu berjalan; bolos Rabu
+// 16 Des pada minggu yang sama tidak tertutup, streak kembali 0.
+const wednesdayReturn = normalizeProgressForDate(mondayDone, '2026-12-16');
+check(wednesdayReturn.streak === 3, 'Bolos pertama minggu ini harus tertutup hari beku');
+check(
+  same(wednesdayReturn.freezeUsedDates, ['2026-12-13', '2026-12-15']),
+  'Hari beku Selasa harus tercatat',
+);
+check(freezeRemainingThisWeek(wednesdayReturn, '2026-12-16') === 0, 'Jatah minggu ini harus habis');
+const thursdayReturn = normalizeProgressForDate(wednesdayReturn, '2026-12-17');
+check(thursdayReturn.streak === 0, 'Bolos kedua pada minggu yang sama membuat streak kembali 0');
+check(
+  thursdayReturn.streakResetNoticeDate === '2026-12-17',
   'Pesan penyemangat streak harus muncul pada hari pengguna kembali',
 );
+
+// Bolos dua hari berurutan pada minggu yang sama: hari pertama
+// tertutup hari beku, hari kedua tidak, streak kembali 0.
+const fridayDone = completeCurrentDay(placed, 100, '2026-12-11');
+const tuesdayReturn = normalizeProgressForDate(fridayDone, '2026-12-15');
+check(tuesdayReturn.streak === 0, 'Bolos Sabtu dan Minggu pada minggu yang sama harus memutus streak');
+check(
+  same(tuesdayReturn.freezeUsedDates, ['2026-12-12']),
+  'Hari beku hanya menutup satu hari bolos pertama',
+);
+
+// Pergantian minggu menyelamatkan streak dua kali berturut-turut:
+// tuntas Minggu, bolos Senin (jatah minggu baru), tuntas Selasa,
+// bolos Rabu pada minggu yang sama tetap memutus streak.
+const sundayPlaced = finishOnboarding(
+  initialProgress,
+  { goal: 'umum', studyTime: '07.00', selfLevel: 'baru-mulai', startDay: 1, placementScore: null },
+  '2026-12-13',
+);
+const sundayDone = completeCurrentDay(sundayPlaced, 100, '2026-12-13');
+const tuesdayAfterFreeze = normalizeProgressForDate(sundayDone, '2026-12-15');
+check(tuesdayAfterFreeze.streak === 1, 'Bolos Senin harus tertutup jatah minggu baru');
+check(same(tuesdayAfterFreeze.freezeUsedDates, ['2026-12-14']), 'Hari beku Senin harus tercatat');
+const tuesdayDone = completeCurrentDay(tuesdayAfterFreeze, 100, '2026-12-15');
+check(tuesdayDone.streak === 2, 'Sesi Selasa sesudah hari beku harus membuat streak 2');
+const thursdayAfterSecondMiss = normalizeProgressForDate(tuesdayDone, '2026-12-17');
+check(thursdayAfterSecondMiss.streak === 0, 'Bolos Rabu pada minggu yang sama harus memutus streak');
+
+// Streak yang belum menyala tidak menghabiskan hari beku.
+const idleNewUser = normalizeProgressForDate(placed, '2026-12-15');
+check(idleNewUser.streak === 0, 'Pengguna yang belum mulai tetap streak 0');
+check(same(idleNewUser.freezeUsedDates, []), 'Hari beku tidak terpakai sebelum streak menyala');
 
 // Sesi belum tuntas menyeberang tanggal: Day dan soal tetap, XP harian reset.
 const partial = {
@@ -137,5 +203,7 @@ if (errors.length > 0) {
 
 console.log(
   'Validasi progres lolos: pengguna baru mulai bersih, tes penempatan menandai Day dilewati tanpa XP, ' +
-    'streak dan XP harian mengikuti tanggal, sesi belum tuntas tetap bisa dilanjutkan, dan data contoh lama dimigrasi dengan aman.',
+    'streak dan XP harian mengikuti tanggal, hari beku mingguan menjaga streak pada bolos pertama ' +
+    'dan streak kembali 0 bila jatah minggu itu habis, sesi belum tuntas tetap bisa dilanjutkan, ' +
+    'dan data contoh lama dimigrasi dengan aman.',
 );

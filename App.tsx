@@ -10,7 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, AppState, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DAY_TOPICS, FLASHCARDS, dayPlan, hasExercises, initialProgress } from './src/data';
 import {
@@ -20,6 +20,7 @@ import {
   normalizeProgressForDate,
   type OnboardingChoices,
 } from './src/progress';
+import { requestReminderPermission, syncReminders } from './src/reminders';
 import { darkPalette, lightPalette } from './src/theme';
 import type { ProgressState, TabKey } from './src/types';
 import {
@@ -88,6 +89,7 @@ function CaksaApp() {
             completedDayList: parsed.completedDayList ?? [],
             skippedDays: parsed.skippedDays ?? [],
             sessionHistory: parsed.sessionHistory ?? [],
+            freezeUsedDates: parsed.freezeUsedDates ?? [],
             cardRatings: parsed.cardRatings ?? {},
           };
           const normalized = normalizeProgressForDate(merged);
@@ -134,6 +136,28 @@ function CaksaApp() {
     };
   }, [hydrated, refreshDate]);
 
+  // Jadwal pengingat diselaraskan tiap keadaan penting berubah.
+  // Bila izin notifikasi belum diberikan, tidak ada jadwal yang
+  // dibuat dan aplikasi tetap jalan normal.
+  useEffect(() => {
+    if (!hydrated || !progress.onboardingComplete) return;
+    syncReminders({
+      enabled: progress.reminder,
+      studyTime: progress.studyTime,
+      currentDay: progress.currentDay,
+      todayDone: progress.todayDone,
+      programComplete: progress.programComplete,
+    }).catch(() => undefined);
+  }, [
+    hydrated,
+    progress.onboardingComplete,
+    progress.reminder,
+    progress.studyTime,
+    progress.currentDay,
+    progress.todayDone,
+    progress.programComplete,
+  ]);
+
   const updateProgress = useCallback(
     (patch: Partial<ProgressState>) => {
       setProgress((current) => {
@@ -166,6 +190,7 @@ function CaksaApp() {
         ...initialProgress,
         darkMode: current.darkMode,
         reminder: current.reminder,
+        reminderAsked: current.reminderAsked,
         sound: current.sound,
       };
       persist(next);
@@ -212,13 +237,49 @@ function CaksaApp() {
 
   const completeLesson = useCallback(
     (earned: number) => {
+      const firstSession =
+        progress.sessionHistory.length === 0 && !progress.todayDone && !progress.programComplete;
+      const askReminder = firstSession && progress.reminder && !progress.reminderAsked;
+      const studyTime = progress.studyTime ?? '19.00';
       setProgress((current) => {
         const next = completeCurrentDay(current, earned);
         persist(next);
         return next;
       });
+      // Izin notifikasi diminta sesudah sesi pertama tuntas, dengan
+      // penjelasan manfaatnya dulu. Menolak tidak mengunci apa pun;
+      // pengingat tetap bisa diaktifkan dari Profil.
+      if (askReminder) {
+        Alert.alert(
+          'Sesi pertamamu tuntas!',
+          `Mau diingatkan belajar tiap hari sekitar jam ${studyTime}? Pengingatnya cuma 1 kali sehari, menyebut Day berikutnya, dan bisa dimatikan kapan saja dari Profil.`,
+          [
+            {
+              text: 'Nanti saja',
+              style: 'cancel',
+              onPress: () => updateProgress({ reminderAsked: true }),
+            },
+            {
+              text: 'Aktifkan pengingat',
+              onPress: () => {
+                requestReminderPermission()
+                  .catch(() => false)
+                  .then((granted) => {
+                    updateProgress({ reminderAsked: true, reminder: granted });
+                    if (!granted) {
+                      Alert.alert(
+                        'Pengingat belum aktif',
+                        'Izin notifikasi belum diberikan, jadi pengingat belum bisa dijadwalkan. Belajar tetap jalan seperti biasa, dan kamu bisa mengaktifkannya dari Profil kapan pun.',
+                      );
+                    }
+                  });
+              },
+            },
+          ],
+        );
+      }
     },
-    [persist],
+    [persist, progress, updateProgress],
   );
 
   const exitLesson = useCallback(

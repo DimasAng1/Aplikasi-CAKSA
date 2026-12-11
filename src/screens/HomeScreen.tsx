@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { DAY_TOPICS, dayPlan } from '../data';
-import { localDateKey, reachedDayCount } from '../progress';
+import { freezeRemainingThisWeek, localDateKey, reachedDayCount } from '../progress';
 import type { Palette } from '../theme';
 import type { ProgressState } from '../types';
 import {
@@ -48,6 +48,12 @@ export function HomeScreen({
   const reachedDays = reachedDayCount(progress);
   const showStreakResetNotice =
     progress.streakResetNoticeDate === localDateKey() && !progress.todayDone && !progress.programComplete;
+  const freezeLeft = freezeRemainingThisWeek(progress);
+  const showFreezeNotice =
+    progress.freezeNoticeDate === localDateKey() &&
+    !progress.todayDone &&
+    !progress.programComplete &&
+    progress.streak > 0;
 
   const greetSub = progress.programComplete
     ? 'Program 30 hari sudah kamu tuntaskan. Kamu boleh mengulang Day mana pun buat menjaga ingatan tetap segar.'
@@ -80,6 +86,7 @@ export function HomeScreen({
             EN
           </AppText>
         </Pressable>
+        <View style={styles.pillRow}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${progress.streak} hari streak`}
@@ -111,6 +118,34 @@ export function HomeScreen({
                 : 'hari · mulai hari ini'}
           </AppText>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Hari beku tersisa ${freezeLeft} minggu ini`}
+          onPress={() =>
+            Alert.alert(
+              'Hari beku mingguan',
+              freezeLeft > 0
+                ? 'Kamu punya 1 hari beku minggu ini. Kalau satu hari terlewat tanpa sesi tuntas, hari beku terpakai otomatis dan streak kamu tetap aman. Jatahnya segar kembali tiap Senin.'
+                : 'Jatah hari beku minggu ini sudah terpakai, jadi streak kamu dijaga dengan menuntaskan sesi hari ini. Jatah baru datang hari Senin.',
+            )
+          }
+          style={[
+            styles.freezePill,
+            { backgroundColor: colors.surface, borderColor: colors.line },
+          ]}>
+          <Ionicons
+            name="snow-outline"
+            size={19}
+            color={freezeLeft > 0 ? '#0b84a0' : colors.muted}
+          />
+          <AppText
+            weight="extraBold"
+            color={freezeLeft > 0 ? '#0b84a0' : colors.muted}
+            style={styles.freezeText}>
+            {freezeLeft} beku
+          </AppText>
+        </Pressable>
+        </View>
       </View>
 
       <View style={styles.greet}>
@@ -121,6 +156,22 @@ export function HomeScreen({
           {greetSub}
         </AppText>
       </View>
+
+      {showFreezeNotice ? (
+        <Card colors={colors} style={styles.resetNotice}>
+          <Ionicons name="snow-outline" size={30} color="#0b84a0" />
+          <View style={{ flex: 1 }}>
+            <AppText weight="extraBold" color={colors.ink} style={styles.resetNoticeTitle}>
+              Hari bekumu terpakai, streak tetap aman
+            </AppText>
+            <AppText weight="semiBold" color={colors.muted} style={styles.resetNoticeText}>
+              Kemarin terlewat tanpa sesi tuntas, jadi jatah hari beku minggu ini dipakai otomatis.
+              Streak {progress.streak} harimu tetap jalan — tuntaskan sesi Day {progress.currentDay}{' '}
+              hari ini buat menambahnya.
+            </AppText>
+          </View>
+        </Card>
+      ) : null}
 
       {showStreakResetNotice ? (
         <Card colors={colors} style={styles.resetNotice}>
@@ -364,6 +415,17 @@ const styles = StyleSheet.create({
   },
   flameNumber: { fontSize: 17 },
   flameLabel: { fontSize: 12.5 },
+  pillRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  freezePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    borderWidth: 2,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+  },
+  freezeText: { fontSize: 12.5 },
   greet: { marginTop: 14, marginBottom: 16 },
   greetTitle: { fontSize: 25, letterSpacing: -0.3 },
   greetSub: { marginTop: 4, fontSize: 14.5, lineHeight: 21 },

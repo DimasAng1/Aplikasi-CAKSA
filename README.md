@@ -9,6 +9,8 @@ Keadaan proyek saat ini:
 - Program Day 1–30 lengkap dengan 375 soal dan 102 kartu kata.
 - Beranda, Perjalanan, Kartu Kata, Progres, dan Profil memakai progres nyata pengguna.
 - Streak, XP harian, dan pembukaan Day berikutnya mengikuti tanggal lokal di HP.
+- Hari beku mingguan menjaga streak saat satu hari terlewat.
+- Pengingat belajar lokal terjadwal 1 kali sehari pada jam pilihan pengguna.
 - Progres tersimpan lokal memakai AsyncStorage.
 
 Aturan produk yang dipakai:
@@ -26,7 +28,7 @@ Alur pengguna baru:
 
 1. Maskot memperkenalkan **CAKSA — Cakap Kuasai Bahasa**, program 30 hari, dan tombol tengah Kalender Berkilau. Tombol tengah itu perjalanan 30 hari pengguna; ikonnya tanpa label teks dan lencana Day menunjukkan posisi belajar.
 2. Pengguna memilih tujuan: sekolah/kuliah, kerja, perjalanan, atau umum.
-3. Pengguna memilih jam belajar pagi, siang, atau malam. Pilihan jam disimpan, tetapi notifikasi terjadwal sungguhan belum dibuat.
+3. Pengguna memilih jam belajar pagi, siang, atau malam. Pilihan jam ini menjadi jam pengingat harian (07.00, 12.00, atau 19.00) dan bisa diubah dari Profil.
 4. Pengguna memilih tingkat awal, lalu mencoba tes penempatan atau langsung mulai Day 1.
 
 Tes penempatan berisi 10 soal dari materi yang sudah ada: 3 mudah, 3 sedang, dan 4 sulit. Tes tidak memberi XP, tidak mengubah streak, dan setiap jawaban mendapat penjelasan. Soal bicara nilai-sendiri tidak dipakai karena hasilnya tidak cukup kuat buat menentukan titik mulai.
@@ -50,10 +52,21 @@ Day sebelum titik mulai ditandai **dilewati lewat tes**, bukan sesi tuntas. Day 
 - Pengguna baru mulai dengan streak 0, XP hari ini 0, dan sesi pada Day titik mulai.
 - Menuntaskan sesi Day pada suatu tanggal menyalakan atau menambah streak.
 - Pada tanggal berikutnya, Day sesudahnya terbuka, XP harian mulai 0, dan streak kemarin tetap tampil sebagai streak yang perlu dilanjutkan hari itu.
-- Bila satu tanggal penuh lewat tanpa sesi tuntas, streak kembali 0. Aplikasi menampilkan pesan penyemangat, bukan pesan menyalahkan.
+- Bila satu tanggal penuh lewat tanpa sesi tuntas, jatah **hari beku** minggu kalender itu terpakai otomatis dan streak tetap jalan. Jatahnya 1 hari beku per minggu (Senin–Minggu), segar kembali tiap Senin, sesuai PRD. Beranda menampilkan pesan saat hari beku terpakai dan sisa jatah minggu ini di dekat chip streak (ikon salju).
+- Bila jatah hari beku minggu itu sudah habis dan masih ada tanggal terlewat berikutnya, streak kembali 0. Aplikasi menampilkan pesan penyemangat, bukan pesan menyalahkan.
+- Hari beku menjaga streak, bukan menambahnya. Sesi tuntas sesudah hari beku menambah streak seperti biasa.
+- Hari beku hanya melindungi streak yang sudah menyala; pengguna yang belum pernah menuntaskan sesi tidak menghabiskan jatahnya.
 - “Day” tetap urutan belajar, bukan tanggal. Hari terlewat tidak membuat lubang; sesi berikutnya tetap Day selanjutnya yang belum tuntas.
 - Bila sesi belum tuntas saat tanggal berganti, Day, soal yang sudah beres, dan XP sesi tetap tersimpan. XP kalender hari baru mulai 0, jadi XP yang masuk pada tanggal penyelesaian bisa kurang dari 100 walaupun total sesi tetap 100 XP.
 - Sesudah Day 30 tuntas, program ditandai selesai dan semua Day tetap terbuka buat ulangan. Day 31–60 belum dibuat.
+
+## Pengingat belajar
+
+- Pengingat adalah notifikasi lokal (bukan push jarak jauh), maksimal 1 kali sehari pada jam pilihan pengguna: pagi 07.00, siang 12.00, malam 19.00.
+- Izin notifikasi diminta sesudah sesi pertama tuntas, dengan penjelasan manfaatnya dulu di aplikasi. Menolak izin tidak mengunci apa pun; pengingat bisa diaktifkan dari Profil kapan pun, termasuk membuka pengaturan HP bila izin pernah ditolak.
+- Dari Profil pengguna bisa mematikan pengingat dan mengganti jamnya (07.00/12.00/19.00).
+- Jadwal dibuat 7 hari ke depan dan disegarkan setiap aplikasi dibuka atau progres berubah, jadi teksnya menyebut Day sesi berikutnya dan topiknya dengan beberapa varian bergiliran. Pengingat hari ini dilewati bila sesi hari ini sudah tuntas, dan pengingat berhenti sesudah program 30 hari selesai.
+- Batasan jujur: notifikasi lokal tetap tersedia di Expo Go; push jarak jauh tidak tersedia di Expo Go Android sejak SDK 53 dan CAKSA memang tidak memakainya. Di Android, jam tampil pengingat mengikuti kebijakan hemat baterai sistem, jadi bisa muncul tidak persis pada menit pilihan. Tampilan dan ketepatan pengingat di HP fisik belum diverifikasi dari komputer pengembangan.
 
 ## Data lama dan atur ulang
 
@@ -99,7 +112,7 @@ npm run export:android
 ```
 
 - `validate:content` memeriksa 375 soal, komposisi dan total 100 XP tiap Day, 102 kartu kata, serta 10 soal tes penempatan dan pemetaan Day mulainya.
-- `validate:progress` memeriksa pengguna baru, hasil tes, streak, pergantian tanggal, sesi belum tuntas, dan migrasi data contoh lama.
+- `validate:progress` memeriksa pengguna baru, hasil tes, streak, hari beku mingguan (bolos pertama tertutup, bolos berikutnya pada minggu yang sama memutus streak, pergantian minggu, bolos berurutan), pergantian tanggal, sesi belum tuntas, dan migrasi data contoh lama.
 - `typecheck` memeriksa TypeScript.
 - `expo lint` memeriksa aturan kode proyek.
 - `export:android` membuktikan proyek bisa di-bundle untuk Android. Hasilnya masuk folder `dist-android` dan tidak perlu di-commit.
@@ -110,7 +123,8 @@ npm run export:android
 App.tsx                         Navigasi utama, penyimpanan lokal, dan lembar rincian
 src/data.ts                     Topik Day 1–30, komposisi XP, soal Day 12, kartu kata, tes penempatan
 src/exercises.ts                Soal Day 1–30 selain Day 12
-src/progress.ts                 Onboarding, migrasi, tanggal, streak, dan penyelesaian sesi
+src/progress.ts                 Onboarding, migrasi, tanggal, streak, hari beku, penyelesaian sesi
+src/reminders.ts                Pengingat belajar lokal terjadwal
 src/theme.ts                    Warna dan font
 src/types.ts                    Tipe data TypeScript
 src/components/ui.tsx           Komponen bersama dan navigasi bawah
@@ -125,7 +139,6 @@ assets/                         Ikon aplikasi dan splash
 - Backend dan akun pengguna.
 - Pembayaran Premium.
 - Pengenalan suara otomatis. Latihan bicara memakai contoh suara, penilaian sendiri, dan pilihan ketik dengan XP setara.
-- Notifikasi terjadwal sungguhan.
 - Build dan pengiriman ke Play Store/App Store.
 - Day 31–60.
 - AI guru/teman belajar, yang direncanakan sesudah pengguna cukup banyak.

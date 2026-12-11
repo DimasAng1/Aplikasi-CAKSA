@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import React from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { reminderPermissionGranted, requestReminderPermission } from '../reminders';
 import type { Palette } from '../theme';
-import type { ProgressState } from '../types';
+import type { ProgressState, StudyTime } from '../types';
 import { AppText, Card, FlagUK, PrimaryButton, SectionTitle } from '../components/ui';
 
 export function ProfileScreen({
@@ -17,6 +18,70 @@ export function ProfileScreen({
   resetProgress: () => void;
 }) {
   const info = (title: string, message: string) => Alert.alert(title, message);
+  const [permissionGranted, setPermissionGranted] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    reminderPermissionGranted()
+      .then((granted) => {
+        if (active) setPermissionGranted(granted);
+      })
+      .catch(() => {
+        if (active) setPermissionGranted(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const enableReminder = () => {
+    Alert.alert(
+      'Pengingat belajar harian',
+      `CAKSA akan mengingatkanmu 1 kali sehari sekitar jam ${progress.studyTime ?? '19.00'}, menyebut Day berikutnya. Bisa dimatikan kapan saja dari sini.`,
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Aktifkan',
+          onPress: () => {
+            requestReminderPermission()
+              .catch(() => false)
+              .then((granted) => {
+                setPermissionGranted(granted);
+                updateProgress({ reminderAsked: true, reminder: granted });
+                if (!granted) {
+                  Alert.alert(
+                    'Izin belum diberikan',
+                    'Pengingat belum bisa dijadwalkan. Kalau mau, izinkan notifikasi CAKSA lewat pengaturan HP, lalu kembali ke sini.',
+                    [
+                      { text: 'Nanti saja', style: 'cancel' },
+                      { text: 'Buka pengaturan', onPress: () => Linking.openSettings().catch(() => undefined) },
+                    ],
+                  );
+                }
+              });
+          },
+        },
+      ],
+    );
+  };
+
+  const toggleReminder = (value: boolean) => {
+    if (!value) {
+      updateProgress({ reminder: false });
+      return;
+    }
+    if (permissionGranted) {
+      updateProgress({ reminder: true });
+      return;
+    }
+    enableReminder();
+  };
+
+  const reminderSub = !progress.reminder
+    ? 'Mati · nyalakan biar tidak lupa sesi harianmu'
+    : permissionGranted === false
+      ? 'Izin notifikasi belum diberikan · ketuk sakelar buat mengaktifkan'
+      : `Nyala · tiap hari sekitar jam ${progress.studyTime ?? '19.00'}, 1 kali sehari`;
   const goalLabel =
     progress.goal === 'sekolah'
       ? 'Sekolah atau kuliah'
@@ -77,17 +142,54 @@ export function ProfileScreen({
           colors={colors}
           icon="notifications-outline"
           title="Pengingat harian"
-          sub={`Jam pilihanmu ${progress.studyTime ?? '19.00'} · pengingat terjadwal menyusul`}
+          sub={reminderSub}
           right={
             <Switch
-              value={progress.reminder}
-              onValueChange={(value) => updateProgress({ reminder: value })}
+              value={progress.reminder && permissionGranted !== false}
+              onValueChange={toggleReminder}
               trackColor={{ false: colors.line, true: colors.primary }}
               thumbColor="#fff"
               accessibilityLabel="Pengingat harian"
             />
           }
         />
+        <View style={[styles.timeRow, { borderBottomColor: colors.line }]}>
+          <View style={{ flex: 1 }}>
+            <AppText weight="extraBold" color={colors.ink} style={styles.rowTitle}>
+              Jam pengingat
+            </AppText>
+            <AppText weight="semiBold" color={colors.muted} style={styles.rowSub}>
+              Pilih jam yang paling pas buat rutinitasmu
+            </AppText>
+          </View>
+          <View style={styles.timeChips}>
+            {(['07.00', '12.00', '19.00'] as StudyTime[]).map((time) => {
+              const selected = (progress.studyTime ?? '19.00') === time;
+              return (
+                <Pressable
+                  key={time}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Pengingat jam ${time}`}
+                  accessibilityState={{ selected }}
+                  onPress={() => updateProgress({ studyTime: time })}
+                  style={[
+                    styles.timeChip,
+                    {
+                      backgroundColor: selected ? colors.primary : colors.surface2,
+                      borderColor: selected ? colors.primary : colors.line,
+                    },
+                  ]}>
+                  <AppText
+                    weight="extraBold"
+                    color={selected ? '#fff' : colors.muted}
+                    style={styles.timeChipText}>
+                    {time}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
         <SettingRow
           colors={colors}
           icon="moon-outline"
@@ -258,6 +360,21 @@ const styles = StyleSheet.create({
   rowIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { fontSize: 15 },
   rowSub: { marginTop: 2, fontSize: 12.5, lineHeight: 17 },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 13,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+  },
+  timeChips: { flexDirection: 'row', gap: 6 },
+  timeChip: {
+    borderWidth: 1.5,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  timeChipText: { fontSize: 12.5 },
   resetButton: { marginTop: 24 },
   version: { marginTop: 20, textAlign: 'center', fontSize: 12.5, lineHeight: 18 },
 });

@@ -64,6 +64,8 @@ export interface ProgressState {
   xpToday: number;
   xpTotal: number;
   streak: number;
+  freezeUsedDates: string[];
+  freezeNoticeDate: string | null;
   todayDone: boolean;
   programComplete: boolean;
   lastActiveDate: string | null;
@@ -75,6 +77,7 @@ export interface ProgressState {
   cardRatings: Record<string, string>;
   darkMode: boolean;
   reminder: boolean;
+  reminderAsked: boolean;
   sound: boolean;
 }
 
