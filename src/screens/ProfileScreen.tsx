@@ -212,7 +212,7 @@ export function ProfileScreen({
           colors={colors}
           icon="volume-high-outline"
           title="Efek suara"
-          sub="Bunyi seru pas jawabanmu benar atau salah"
+          sub="Suara contoh otomatis saat soal dibuka dan dijawab benar; tombol speaker tetap selalu bisa"
           right={
             <Switch
               value={progress.sound}

@@ -148,6 +148,7 @@ Ikon dan splash dibuat programatis oleh `scripts/generate-icons.py` (kalender pu
 ## Pemeriksaan proyek
 
 ```bash
+npm test
 npm run validate:content
 npm run validate:progress
 npm run typecheck
@@ -155,6 +156,7 @@ npx expo lint
 npm run export:android
 ```
 
+- `npm test` menekan tombol sungguhan di dalam aplikasi: onboarding dan tes penempatan, semua tab navigasi, Beranda, sesi Day 1 dari awal sampai tuntas, kelima jenis soal, Kartu Kata, peta Perjalanan dan panel Day, rincian XP, serta pengaturan Profil termasuk atur ulang. Inventaris tombol dan hasil per alur ada di `docs/cek-tombol.md`. Suara dan notifikasi memakai tiruan di pengujian, jadi bunyi dan pengingat di HP sungguhan tetap perlu dibuktikan lewat Expo Go.
 - `validate:content` memeriksa 375 soal, komposisi dan total 100 XP tiap Day, 102 kartu kata, serta 10 soal tes penempatan dan pemetaan Day mulainya.
 - `validate:progress` memeriksa pengguna baru, hasil tes, streak, hari beku mingguan (bolos pertama tertutup, bolos berikutnya pada minggu yang sama memutus streak, pergantian minggu, bolos berurutan), pergantian tanggal, sesi belum tuntas, rekor streak, 5 pencapaian, jadwal SRS 1–3–7–14–30 beserta antrean jatuh tempo, kata dikuasai, menit belajar minggu ini, perkiraan waktu sesi, migrasi penilaian kartu lama, dan migrasi data contoh lama.
 - `typecheck` memeriksa TypeScript.

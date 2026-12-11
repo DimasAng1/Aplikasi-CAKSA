@@ -17,9 +17,12 @@
     "react-native-svg": "15.16.0"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "jest-expo": "~58.0.16",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -31,7 +34,8 @@
     "validate:content": "node scripts/validate-content.mjs",
     "validate:progress": "node scripts/validate-progress.mjs",
     "export:android": "expo export --platform android --output-dir dist-android",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "jest"
   },
   "private": true,
   "description": "CAKSA — Cakap Kuasai Bahasa. Aplikasi belajar bahasa dengan program 30 hari."

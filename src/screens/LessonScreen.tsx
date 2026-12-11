@@ -122,7 +122,11 @@ export function LessonScreen({
     );
   };
 
+  const answeredPointer = useRef(-1);
   const answer = (ok: boolean, skipped = false) => {
+    // Ketukan ganda pada tombol cek tidak boleh menghitung XP dua kali.
+    if (answeredPointer.current === pointer) return;
+    answeredPointer.current = pointer;
     setFirstAttempts((current) =>
       exerciseIndex in current ? current : { ...current, [exerciseIndex]: ok },
     );
@@ -266,6 +270,7 @@ export function LessonScreen({
           key={`${exercise.id}-${pointer}`}
           exercise={exercise}
           colors={colors}
+          soundEnabled={progress.sound}
           onAnswer={answer}
         />
       </ScrollView>
@@ -357,19 +362,24 @@ export function ExerciseBody({
   exercise,
   colors,
   onAnswer,
+  soundEnabled = true,
 }: {
   exercise: Exercise;
   colors: Palette;
   onAnswer: (ok: boolean, skipped?: boolean) => void;
+  /** Suara otomatis; tombol speaker manual tetap selalu berfungsi. */
+  soundEnabled?: boolean;
 }) {
   if (exercise.type === 'choice' || exercise.type === 'listen') {
-    return <ChoiceExercise exercise={exercise} colors={colors} onAnswer={onAnswer} />;
+    return (
+      <ChoiceExercise exercise={exercise} colors={colors} onAnswer={onAnswer} soundEnabled={soundEnabled} />
+    );
   }
   if (exercise.type === 'build') {
-    return <BuildExercise exercise={exercise} colors={colors} onAnswer={onAnswer} />;
+    return <BuildExercise exercise={exercise} colors={colors} onAnswer={onAnswer} soundEnabled={soundEnabled} />;
   }
   if (exercise.type === 'match') {
-    return <MatchExercise exercise={exercise} colors={colors} onAnswer={onAnswer} />;
+    return <MatchExercise exercise={exercise} colors={colors} onAnswer={onAnswer} soundEnabled={soundEnabled} />;
   }
   return <SpeakExercise exercise={exercise} colors={colors} onAnswer={onAnswer} />;
 }
@@ -420,21 +430,31 @@ function ChoiceExercise({
   exercise,
   colors,
   onAnswer,
+  soundEnabled,
 }: {
   exercise: Exercise;
   colors: Palette;
   onAnswer: (ok: boolean) => void;
+  soundEnabled: boolean;
 }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const answerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
-    if (exercise.type === 'listen' && exercise.say) {
+    if (exercise.type === 'listen' && exercise.say && soundEnabled) {
       const timer = setTimeout(() => speak(exercise.say!), 350);
       return () => clearTimeout(timer);
     }
     return undefined;
-  }, [exercise]);
+  }, [exercise, soundEnabled]);
+
+  React.useEffect(
+    () => () => {
+      if (answerTimer.current) clearTimeout(answerTimer.current);
+    },
+    [],
+  );
 
   return (
     <View>
@@ -452,7 +472,7 @@ function ChoiceExercise({
               disabled={checked}
               onPress={() => {
                 setPicked(index);
-                if (exercise.type === 'choice' && exercise.say) speak(exercise.say);
+                if (exercise.type === 'choice' && exercise.say && soundEnabled) speak(exercise.say);
               }}
               style={({ pressed }) => [
                 styles.option,
@@ -486,8 +506,9 @@ function ChoiceExercise({
         colors={colors}
         disabled={picked === null || checked}
         onPress={() => {
+          if (checked) return;
           setChecked(true);
-          setTimeout(() => onAnswer(picked === exercise.answerIndex), 420);
+          answerTimer.current = setTimeout(() => onAnswer(picked === exercise.answerIndex), 420);
         }}
         style={styles.checkButton}
       />
@@ -499,12 +520,15 @@ function BuildExercise({
   exercise,
   colors,
   onAnswer,
+  soundEnabled,
 }: {
   exercise: Exercise;
   colors: Palette;
   onAnswer: (ok: boolean) => void;
+  soundEnabled: boolean;
 }) {
   const [chosen, setChosen] = useState<number[]>([]);
+  const [checked, setChecked] = useState(false);
   const words = exercise.words ?? [];
 
   return (
@@ -523,6 +547,7 @@ function BuildExercise({
               key={wordIndex}
               accessibilityRole="button"
               accessibilityLabel={`Hapus kata ${words[wordIndex]}`}
+              disabled={checked}
               onPress={() => setChosen((current) => current.filter((item) => item !== wordIndex))}
               style={[styles.wordChip, { backgroundColor: colors.primarySoft, borderColor: colors.primary }]}>
               <AppText weight="bold" color={colors.ink} style={styles.wordText}>
@@ -540,7 +565,7 @@ function BuildExercise({
               key={`${word}-${index}`}
               accessibilityRole="button"
               accessibilityLabel={`Pilih kata ${word}`}
-              disabled={used}
+              disabled={used || checked}
               onPress={() => setChosen((current) => [...current, index])}
               style={[
                 styles.wordChip,
@@ -560,11 +585,13 @@ function BuildExercise({
       <PrimaryButton
         title="Cek jawaban"
         colors={colors}
-        disabled={chosen.length === 0}
+        disabled={chosen.length === 0 || checked}
         onPress={() => {
+          if (checked) return;
+          setChecked(true);
           const built = chosen.map((index) => words[index]);
           const ok = built.join(' ') === (exercise.answerTokens ?? []).join(' ');
-          if (ok) speak(built.join(' '));
+          if (ok && soundEnabled) speak(built.join(' '));
           onAnswer(ok);
         }}
         style={styles.checkButton}
@@ -577,10 +604,12 @@ function MatchExercise({
   exercise,
   colors,
   onAnswer,
+  soundEnabled,
 }: {
   exercise: Exercise;
   colors: Palette;
   onAnswer: (ok: boolean) => void;
+  soundEnabled: boolean;
 }) {
   const pairs = useMemo(() => exercise.pairs ?? [], [exercise.pairs]);
   const rightOrder = useMemo(() => {
@@ -594,9 +623,17 @@ function MatchExercise({
   const [wrongPair, setWrongPair] = useState<[number, number] | null>(null);
   const [hadMistake, setHadMistake] = useState(false);
   const finished = useRef(false);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  React.useEffect(
+    () => () => {
+      timers.current.forEach(clearTimeout);
+    },
+    [],
+  );
 
   const choose = (side: 'left' | 'right', index: number) => {
-    if (done.has(index) || finished.current) return;
+    if (done.has(index) || finished.current || wrongPair) return;
     const left = side === 'left' ? index : selectedLeft;
     const right = side === 'right' ? index : selectedRight;
     if (side === 'left') setSelectedLeft(index);
@@ -608,19 +645,21 @@ function MatchExercise({
       setDone(nextDone);
       setSelectedLeft(null);
       setSelectedRight(null);
-      speak(pairs[left][0]);
+      if (soundEnabled) speak(pairs[left][0]);
       if (nextDone.size === pairs.length) {
         finished.current = true;
-        setTimeout(() => onAnswer(!hadMistake), 450);
+        timers.current.push(setTimeout(() => onAnswer(!hadMistake), 450));
       }
     } else {
       setHadMistake(true);
       setWrongPair([left, right]);
-      setTimeout(() => {
-        setWrongPair(null);
-        setSelectedLeft(null);
-        setSelectedRight(null);
-      }, 420);
+      timers.current.push(
+        setTimeout(() => {
+          setWrongPair(null);
+          setSelectedLeft(null);
+          setSelectedRight(null);
+        }, 420),
+      );
     }
   };
 
@@ -682,6 +721,12 @@ function SpeakExercise({
   const [mode, setMode] = useState<'speak' | 'type'>('speak');
   const [typed, setTyped] = useState('');
   const [practiced, setPracticed] = useState(false);
+  const answered = useRef(false);
+  const submit = (ok: boolean, skipped = false) => {
+    if (answered.current) return;
+    answered.current = true;
+    onAnswer(ok, skipped);
+  };
 
   return (
     <View>
@@ -691,7 +736,11 @@ function SpeakExercise({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Mulai latihan bicara"
-            onPress={() => setPracticed(true)}
+            onPress={() => {
+              setPracticed(true);
+              const example = exercise.say ?? exercise.phrase;
+              if (example) speak(example);
+            }}
             style={[
               styles.micButton,
               {
@@ -710,7 +759,7 @@ function SpeakExercise({
             title="Saya sudah mengucapkan"
             colors={colors}
             disabled={!practiced}
-            onPress={() => onAnswer(true)}
+            onPress={() => submit(true)}
             style={styles.checkButton}
           />
           <Pressable accessibilityRole="button" onPress={() => setMode('type')} style={styles.textButton}>
@@ -718,7 +767,7 @@ function SpeakExercise({
               Nggak bisa bicara sekarang? Ketik aja
             </AppText>
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => onAnswer(true, true)} style={styles.textButton}>
+          <Pressable accessibilityRole="button" onPress={() => submit(true, true)} style={styles.textButton}>
             <AppText weight="bold" color={colors.muted} style={styles.textButtonText}>
               Lewati dulu aja
             </AppText>
@@ -750,7 +799,7 @@ function SpeakExercise({
             title="Cek jawaban"
             colors={colors}
             disabled={typed.trim().length === 0}
-            onPress={() => onAnswer(normalize(typed) === normalize(exercise.phrase ?? ''))}
+            onPress={() => submit(normalize(typed) === normalize(exercise.phrase ?? ''))}
             style={styles.checkButton}
           />
           <Pressable accessibilityRole="button" onPress={() => setMode('speak')} style={styles.textButton}>

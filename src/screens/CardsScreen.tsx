@@ -48,6 +48,7 @@ export function CardsScreen({
   const [flipped, setFlipped] = useState(false);
   const [flipValue] = useState(() => new Animated.Value(0));
   const cardStartedAt = useRef<number | null>(null);
+  const ratingLock = useRef(0);
   const todayKey = localDateKey();
   const total = FLASHCARDS.length;
   const due = dueFlashcards(progress, todayKey);
@@ -91,6 +92,10 @@ export function CardsScreen({
   }
 
   const rate = (label: CardRating) => {
+    // Ketukan ganda tidak boleh menilai kartu berikutnya tanpa sengaja.
+    const now = currentTimeMillis();
+    if (now - ratingLock.current < 500) return;
+    ratingLock.current = now;
     const studySeconds = Math.min(
       300,
       Math.floor((currentTimeMillis() - (cardStartedAt.current ?? currentTimeMillis())) / 1000),

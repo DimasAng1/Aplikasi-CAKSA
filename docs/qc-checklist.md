@@ -119,6 +119,11 @@ diubah. **Belum ada** berarti memang belum dibangun.
       sebagainya).
 - [ ] Akun Expo/EAS, Google Play Console, dan Apple Developer
       (langkahnya ada di README, bagian Persiapan rilis).
+- [x] Semua tombol diperiksa end-to-end dengan pengujian otomatis
+      (`npm test`, 26 alur) dan inventarisnya di `docs/cek-tombol.md`;
+      5 bug ketukan diperbaiki (jawaban terhitung dua kali, sakelar
+      suara tidak berfungsi, mikrofon tidak memutar contoh, ketukan
+      cepat soal memasangkan, ketukan ganda penilaian kartu).
 - [ ] Verifikasi di HP fisik: tampilan dan sentuhan lewat Expo Go
       maupun build preview, ketepatan pengingat, ukuran unduhan
       awal < 50 MB, dan Beranda tampil < 3 detik di HP kelas
