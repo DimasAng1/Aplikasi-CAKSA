@@ -239,7 +239,7 @@ export function HomeScreen({
           </View>
           <View style={{ flex: 1 }}>
             <AppText weight="extraBold" color={colors.ink} style={styles.missionTitle}>
-              Ulang kartu kata Day {progress.currentDay}
+              Ulang kartu kata Day 1–12
             </AppText>
             <AppText weight="semiBold" color={colors.muted} style={styles.missionSub}>
               Biar kata-katanya nempel terus

@@ -12,7 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DAY_TOPICS, dayPlan, initialProgress } from './src/data';
+import { DAY_TOPICS, FLASHCARDS, dayPlan, hasExercises, initialProgress } from './src/data';
 import { darkPalette, lightPalette } from './src/theme';
 import type { ProgressState, TabKey } from './src/types';
 import {
@@ -52,7 +52,7 @@ function CaksaApp() {
   const [progress, setProgress] = useState<ProgressState>(initialProgress);
   const [hydrated, setHydrated] = useState(false);
   const [tab, setTab] = useState<TabKey>('home');
-  const [lesson, setLesson] = useState<{ repeat: boolean; runId: number } | null>(null);
+  const [lesson, setLesson] = useState<{ day: number; repeat: boolean; runId: number } | null>(null);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const [xpDetailOpen, setXpDetailOpen] = useState(false);
 
@@ -104,13 +104,20 @@ function CaksaApp() {
   const startLesson = useCallback(() => {
     setSelectedDay(null);
     setXpDetailOpen(false);
-    setLesson({ repeat: progress.todayDone, runId: Date.now() });
-  }, [progress.todayDone]);
+    setLesson({ day: progress.currentDay, repeat: progress.todayDone, runId: Date.now() });
+  }, [progress.currentDay, progress.todayDone]);
 
-  const startRepeatDay12 = useCallback(() => {
-    setSelectedDay(null);
-    setLesson({ repeat: true, runId: Date.now() });
-  }, []);
+  // Membuka sesi Day tertentu dari peta perjalanan. Day yang bukan sesi
+  // hari ini dimainkan sebagai ulangan, jadi XP dan streak tidak berubah.
+  const startDay = useCallback(
+    (day: number) => {
+      setSelectedDay(null);
+      setXpDetailOpen(false);
+      const isTodaySession = day === progress.currentDay && !progress.todayDone;
+      setLesson({ day, repeat: !isTodaySession, runId: Date.now() });
+    },
+    [progress.currentDay, progress.todayDone],
+  );
 
   const completeLesson = useCallback(
     (earned: number) => {
@@ -142,7 +149,7 @@ function CaksaApp() {
   );
 
   const cardBadge = useMemo(
-    () => Math.max(0, 12 - progress.cardsDone),
+    () => Math.max(0, FLASHCARDS.length - progress.cardsDone),
     [progress.cardsDone],
   );
 
@@ -169,6 +176,7 @@ function CaksaApp() {
         {lesson ? (
           <LessonScreen
             key={lesson.runId}
+            day={lesson.day}
             progress={progress}
             colors={colors}
             repeat={lesson.repeat}
@@ -230,7 +238,7 @@ function CaksaApp() {
         colors={colors}
         onClose={() => setSelectedDay(null)}
         onStart={startLesson}
-        onRepeat={startRepeatDay12}
+        onPlay={startDay}
       />
       <XpDetailModal
         visible={xpDetailOpen}
@@ -249,14 +257,14 @@ function DayDetailModal({
   colors,
   onClose,
   onStart,
-  onRepeat,
+  onPlay,
 }: {
   day: number | null;
   progress: ProgressState;
   colors: typeof lightPalette;
   onClose: () => void;
   onStart: () => void;
-  onRepeat: () => void;
+  onPlay: (day: number) => void;
 }) {
   if (day === null) {
     return (
@@ -275,10 +283,11 @@ function DayDetailModal({
     { label: 'Bicara' as const, count: plan.speak, xp: 20 },
   ].filter((row) => row.count > 0);
 
+  const playable = hasExercises(day);
   const statusText =
     status === 'done'
-      ? day === 12
-        ? 'Sudah tuntas · 100 XP terkumpul. Mengulang materi ini nggak menambah XP, tapi ilmunya makin nempel.'
+      ? playable
+        ? 'Sudah tuntas · 100 XP terkumpul. Kamu bisa mengulang materinya kapan saja; ulangan nggak menambah XP, tapi ilmunya makin nempel.'
         : 'Sudah tuntas · 100 XP terkumpul. Soal ulangan Day ini menyusul bersama materi lengkapnya.'
       : status === 'current'
         ? `Sesi hari ini · ${progress.questionsDone} dari ${plan.total} soal sudah beres, ${progress.xpToday} XP terkumpul. Selesaikan sesi ini biar streak kamu bertambah.`
@@ -330,8 +339,12 @@ function DayDetailModal({
             colors={colors}
             onPress={onStart}
           />
-        ) : status === 'done' && day === 12 ? (
-          <PrimaryButton title="Ulangi materi Day 12" colors={colors} onPress={onRepeat} />
+        ) : playable ? (
+          <PrimaryButton
+            title={status === 'done' ? `Ulangi materi Day ${day}` : `Mainkan Day ${day}`}
+            colors={colors}
+            onPress={() => onPlay(day)}
+          />
         ) : (
           <PrimaryButton
             title={

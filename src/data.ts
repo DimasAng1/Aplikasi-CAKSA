@@ -1,3 +1,4 @@
+import { EXERCISES_BY_DAY } from './exercises';
 import type { DayPlan, Exercise, Flashcard, ProgressState } from './types';
 
 export const DAY_TOPICS = [
@@ -269,6 +270,16 @@ export const DAY_12_EXERCISES: Exercise[] = [
   },
 ];
 
+/** Soal lengkap untuk satu Day, atau array kosong bila materinya belum ditulis. */
+export function exercisesForDay(day: number): Exercise[] {
+  if (day === 12) return DAY_12_EXERCISES;
+  return EXERCISES_BY_DAY[day] ?? [];
+}
+
+export function hasExercises(day: number): boolean {
+  return exercisesForDay(day).length > 0;
+}
+
 export const FLASHCARDS: Flashcard[] = [
   { word: 'Coffee', phonetic: '/ˈkɔːfi/', meaning: 'Kopi', example: 'I would like a cup of coffee.', exampleId: 'Saya mau secangkir kopi.' },
   { word: 'Menu', phonetic: '/ˈmenjuː/', meaning: 'Menu / daftar makanan', example: 'Can I have the menu, please?', exampleId: 'Boleh saya minta menunya?' },
@@ -282,4 +293,35 @@ export const FLASHCARDS: Flashcard[] = [
   { word: 'Waiter', phonetic: '/ˈweɪtər/', meaning: 'Pelayan', example: 'The waiter is friendly.', exampleId: 'Pelayannya ramah.' },
   { word: 'Chair', phonetic: '/tʃer/', meaning: 'Kursi', example: 'This chair is empty.', exampleId: 'Kursi ini kosong.' },
   { word: 'Please', phonetic: '/pliːz/', meaning: 'Tolong / silakan', example: 'Coffee, please.', exampleId: 'Kopi, ya.' },
+  // Kartu kata Day 1–10: kata dan frasa kunci tiap Day.
+  { word: 'Hello', phonetic: '/həˈloʊ/', meaning: 'Halo', example: 'Hello, how are you?', exampleId: 'Halo, apa kabar?' },
+  { word: 'Good morning', phonetic: '/ɡʊd ˈmɔːrnɪŋ/', meaning: 'Selamat pagi', example: 'Good morning, teacher!', exampleId: 'Selamat pagi, Bu Guru!' },
+  { word: 'Thank you', phonetic: '/ˈθæŋk juː/', meaning: 'Terima kasih', example: 'Thank you very much.', exampleId: 'Terima kasih banyak.' },
+  { word: 'My name is', phonetic: '/maɪ neɪm ɪz/', meaning: 'Nama saya', example: 'My name is Dimas.', exampleId: 'Nama saya Dimas.' },
+  { word: 'Friend', phonetic: '/frend/', meaning: 'Teman', example: 'This is my friend.', exampleId: 'Ini teman saya.' },
+  { word: 'Teacher', phonetic: '/ˈtiːtʃər/', meaning: 'Guru', example: 'She is my teacher.', exampleId: 'Dia guru saya.' },
+  { word: 'From', phonetic: '/frʌm/', meaning: 'Dari / berasal dari', example: 'I am from Indonesia.', exampleId: 'Saya berasal dari Indonesia.' },
+  { word: 'Live', phonetic: '/lɪv/', meaning: 'Tinggal', example: 'I live in Jakarta.', exampleId: 'Saya tinggal di Jakarta.' },
+  { word: 'City', phonetic: '/ˈsɪti/', meaning: 'Kota', example: 'Jakarta is a big city.', exampleId: 'Jakarta kota yang besar.' },
+  { word: 'Twelve', phonetic: '/twelv/', meaning: 'Dua belas', example: 'I have twelve books.', exampleId: 'Saya punya dua belas buku.' },
+  { word: 'Twenty', phonetic: '/ˈtwenti/', meaning: 'Dua puluh', example: 'I am twenty years old.', exampleId: 'Umur saya dua puluh tahun.' },
+  { word: 'How many', phonetic: '/haʊ ˈmeni/', meaning: 'Berapa banyak', example: 'How many books do you have?', exampleId: 'Berapa banyak bukumu?' },
+  { word: 'Monday', phonetic: '/ˈmʌndeɪ/', meaning: 'Senin', example: 'Today is Monday.', exampleId: 'Hari ini hari Senin.' },
+  { word: 'Tomorrow', phonetic: '/təˈmɑːroʊ/', meaning: 'Besok', example: 'See you tomorrow.', exampleId: 'Sampai jumpa besok.' },
+  { word: 'Yesterday', phonetic: '/ˈjestərdeɪ/', meaning: 'Kemarin', example: 'Yesterday was Sunday.', exampleId: 'Kemarin hari Minggu.' },
+  { word: 'Mother', phonetic: '/ˈmʌðər/', meaning: 'Ibu', example: 'This is my mother.', exampleId: 'Ini ibu saya.' },
+  { word: 'Sister', phonetic: '/ˈsɪstər/', meaning: 'Saudara perempuan', example: 'I have one sister.', exampleId: 'Saya punya satu saudara perempuan.' },
+  { word: 'Family', phonetic: '/ˈfæməli/', meaning: 'Keluarga', example: 'I love my family.', exampleId: 'Saya sayang keluarga saya.' },
+  { word: 'Kitchen', phonetic: '/ˈkɪtʃɪn/', meaning: 'Dapur', example: 'The kitchen is big.', exampleId: 'Dapurnya besar.' },
+  { word: 'Bedroom', phonetic: '/ˈbedruːm/', meaning: 'Kamar tidur', example: 'My bedroom is clean.', exampleId: 'Kamar tidur saya bersih.' },
+  { word: 'Door', phonetic: '/dɔːr/', meaning: 'Pintu', example: 'Open the door, please.', exampleId: 'Tolong buka pintunya.' },
+  { word: 'Rice', phonetic: '/raɪs/', meaning: 'Nasi / beras', example: 'I like fried rice.', exampleId: 'Saya suka nasi goreng.' },
+  { word: 'Chicken', phonetic: '/ˈtʃɪkɪn/', meaning: 'Ayam', example: 'Fried chicken is delicious.', exampleId: 'Ayam goreng itu lezat.' },
+  { word: 'Favorite', phonetic: '/ˈfeɪvərɪt/', meaning: 'Kesukaan / favorit', example: 'My favorite food is fried rice.', exampleId: 'Makanan favorit saya nasi goreng.' },
+  { word: 'Milk', phonetic: '/mɪlk/', meaning: 'Susu', example: 'I drink milk every morning.', exampleId: 'Saya minum susu setiap pagi.' },
+  { word: 'Juice', phonetic: '/dʒuːs/', meaning: 'Jus', example: 'Orange juice is fresh.', exampleId: 'Jus jeruk itu segar.' },
+  { word: 'Thirsty', phonetic: '/ˈθɜːrsti/', meaning: 'Haus', example: 'I am thirsty.', exampleId: 'Saya haus.' },
+  { word: 'Red', phonetic: '/red/', meaning: 'Merah', example: 'The bag is red.', exampleId: 'Tas itu merah.' },
+  { word: 'Blue', phonetic: '/bluː/', meaning: 'Biru', example: 'My favorite color is blue.', exampleId: 'Warna favorit saya biru.' },
+  { word: 'Bag', phonetic: '/bæɡ/', meaning: 'Tas', example: 'My bag is black.', exampleId: 'Tas saya hitam.' },
 ];

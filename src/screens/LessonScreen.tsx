@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { DAY_TOPICS, DAY_12_EXERCISES } from '../data';
+import { DAY_TOPICS, exercisesForDay } from '../data';
 import type { Palette } from '../theme';
 import type { Exercise, ProgressState } from '../types';
 import { AppText, FlameIcon, Mascot, PrimaryButton, TierChip } from '../components/ui';
@@ -34,6 +34,7 @@ function normalize(text: string) {
 }
 
 export function LessonScreen({
+  day,
   progress,
   colors,
   repeat,
@@ -41,6 +42,7 @@ export function LessonScreen({
   onComplete,
   onCards,
 }: {
+  day: number;
   progress: ProgressState;
   colors: Palette;
   repeat: boolean;
@@ -51,12 +53,13 @@ export function LessonScreen({
   const [initialQuestionsDone] = useState(() => (repeat ? 0 : progress.questionsDone));
   const [initialXpToday] = useState(() => progress.xpToday);
   const [initialStreak] = useState(() => progress.streak);
+  const exercises = useMemo(() => exercisesForDay(day), [day]);
   const initialQueue = useMemo(
     () =>
       repeat
-        ? DAY_12_EXERCISES.map((_, index) => index)
-        : DAY_12_EXERCISES.map((_, index) => index).slice(initialQuestionsDone),
-    [initialQuestionsDone, repeat],
+        ? exercises.map((_, index) => index)
+        : exercises.map((_, index) => index).slice(initialQuestionsDone),
+    [exercises, initialQuestionsDone, repeat],
   );
   const [queue, setQueue] = useState<number[]>(initialQueue);
   const [pointer, setPointer] = useState(0);
@@ -68,8 +71,8 @@ export function LessonScreen({
   const completionSent = useRef(false);
 
   const exerciseIndex = queue[Math.min(pointer, queue.length - 1)];
-  const exercise = DAY_12_EXERCISES[exerciseIndex];
-  const totalQuestions = DAY_12_EXERCISES.length;
+  const exercise = exercises[exerciseIndex];
+  const totalQuestions = exercises.length;
   const doneCount = repeat ? completed.size : initialQuestionsDone + completed.size;
   const progressRatio = Math.min(1, doneCount / totalQuestions);
   const isRepeatAttempt = pointer >= initialQueue.length;
@@ -154,12 +157,12 @@ export function LessonScreen({
         </View>
         <Mascot size={140} />
         <AppText weight="extraBold" color={colors.ink} style={styles.doneTitle}>
-          {repeat ? 'Yeay, ulangan selesai!' : `Day ${progress.currentDay} tuntas!`}
+          {repeat ? 'Yeay, ulangan selesai!' : `Day ${day} tuntas!`}
         </AppText>
         <AppText weight="semiBold" color={colors.muted} style={styles.doneText}>
           {repeat
-            ? `Materi Day ${progress.currentDay} barusan kamu ulang. Streak kamu aman. Ulangan nggak menambah XP, jadi hari ini tetap ${progress.xpToday}/100 XP — yang penting ilmunya makin nempel.`
-            : `Kamu baru saja memesan makanan pakai bahasa Inggris — dari soal mudah 5 XP sampai soal bicara 20 XP. Total hari ini 100/100 XP dan streak kamu naik jadi ${streakShown} hari. Besok kita lanjut ke Day ${progress.currentDay + 1}: ${DAY_TOPICS[progress.currentDay]}.`}
+            ? `Materi Day ${day} (${DAY_TOPICS[day - 1]}) barusan kamu ulang. Streak kamu aman. Ulangan nggak menambah XP, jadi hari ini tetap ${progress.xpToday}/100 XP — yang penting ilmunya makin nempel.`
+            : `Kamu menuntaskan Day ${day}: ${DAY_TOPICS[day - 1]} — dari soal mudah 5 XP sampai soal bicara 20 XP. Total hari ini 100/100 XP dan streak kamu naik jadi ${streakShown} hari.${day < 30 ? ` Besok kita lanjut ke Day ${day + 1}: ${DAY_TOPICS[day]}.` : ''}`}
         </AppText>
         <View style={styles.doneStats}>
           <DoneStat
