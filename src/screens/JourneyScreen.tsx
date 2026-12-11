@@ -166,7 +166,7 @@ export function JourneyScreen({
           urutannya tetap menunggu — nggak ada lubang, nggak ada rasa bersalah. Day yang dilewati lewat
           tes tetap bisa dimainkan sebagai ulangan, tanpa XP harian dan tanpa mengubah streak. Komposisi soalnya naik
           pelan-pelan: bicara ringan sejak Day 1, soal sulit mulai Day 6, dan soal mudah makin sedikit
-          tiap tahap. Selesai Day 30, musim berikutnya terbuka dengan level yang lebih tinggi.
+          tiap tahap. Selesai Day 30, musim berikutnya sedang disiapkan dengan level yang lebih tinggi.
         </AppText>
       </Card>
     </ScrollView>

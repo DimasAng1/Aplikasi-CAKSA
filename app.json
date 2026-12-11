@@ -19,7 +19,7 @@
     "android": {
       "package": "com.caksa.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0d9272",
+        "backgroundColor": "#0a7d5f",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -34,6 +34,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notification-icon.png",
           "color": "#0d9272",
           "enableRemoteNotifications": false
         }

@@ -12,6 +12,8 @@ Keadaan proyek saat ini:
 - Hari beku mingguan menjaga streak saat satu hari terlewat.
 - Pengingat belajar lokal terjadwal 1 kali sehari pada jam pilihan pengguna.
 - Progres tersimpan lokal memakai AsyncStorage.
+- Ikon aplikasi, ikon adaptif Android, ikon notifikasi, dan splash screen bermerek CAKSA.
+- Konfigurasi build EAS siap di `eas.json` (development/preview/production); build cloud belum dijalankan.
 
 Aturan produk yang dipakai:
 
@@ -101,6 +103,34 @@ Kalau jaringan kantor/sekolah memblokir koneksi lokal, gunakan tunnel:
 npx expo start --tunnel
 ```
 
+## Persiapan rilis (build dan akun toko)
+
+Konfigurasi build ada di `eas.json` dengan tiga profil:
+
+| Profil | Hasil | Buat apa |
+| --- | --- | --- |
+| `development` | APK Android / build iOS internal + alat pengembang | Pengembangan dengan development build. Perlu `npx expo install expo-dev-client` dulu sebelum profil ini dipakai. |
+| `preview` | APK Android / build iOS internal | Dicoba di HP sungguhan dan dibagikan ke penguji awal, tanpa lewat toko. |
+| `production` | AAB Android / IPA iOS | Dikirim ke Play Store dan App Store (termasuk jalur uji internal/closed testing dan TestFlight). Nomor build naik otomatis dari server EAS. |
+
+Perintahnya (belum dijalankan; menunggu akun di bawah siap):
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build --profile preview --platform android
+npx eas-cli@latest build --profile production --platform all
+npx eas-cli@latest submit --platform android
+```
+
+Langkah yang nanti perlu dilakukan Dimas sendiri (akun atas nama pemilik produk, sesuai PRD):
+
+1. **Akun Expo** (gratis) di expo.dev, lalu `eas init` sekali dari folder proyek ini supaya proyek terhubung ke akun tersebut.
+2. **Google Play Console**: daftar akun developer, bayar **US$25 sekali bayar**. Siapkan identitas dan verifikasi yang diminta Google; prosesnya bisa beberapa hari, jadi lebih awal lebih baik.
+3. **Apple Developer Program**: daftar dan bayar **US$99 per tahun** (harga dapat berubah atau dalam mata uang lokal). Wajib buat TestFlight dan App Store; build iOS tetap bisa dibuat di cloud EAS tanpa Mac.
+4. Sebelum kirim ke toko: kebijakan privasi, formulir Data safety (Google Play), label privasi (App Store), screenshot dan deskripsi listing, serta keputusan versi 1.0.0 dan identitas paket `com.caksa.app` (lihat `docs/qc-checklist.md`).
+
+Ikon dan splash dibuat programatis oleh `scripts/generate-icons.py` (kalender putih berpita kuning, titik hari hijau dengan satu titik koral, bintang berkilau kuning di sudut kanan bawah, di atas gradasi hijau tema). Jalankan `python3 scripts/generate-icons.py` untuk membuat ulang semua berkas di `assets/`.
+
 ## Pemeriksaan proyek
 
 ```bash
@@ -131,7 +161,10 @@ src/components/ui.tsx           Komponen bersama dan navigasi bawah
 src/screens/                    Sambutan, Beranda, Perjalanan, Kartu Kata, Progres, Profil, Sesi
 scripts/validate-content.mjs    Pemeriksa konten
 scripts/validate-progress.mjs   Pemeriksa alur progres dan tanggal
-assets/                         Ikon aplikasi dan splash
+scripts/generate-icons.py       Pembuat ikon dan splash CAKSA
+eas.json                        Konfigurasi build EAS (development/preview/production)
+docs/qc-checklist.md            Daftar periksa mutu terhadap prototype dan PRD
+assets/                         Ikon aplikasi, ikon adaptif, ikon notifikasi, splash
 ```
 
 ## Belum termasuk
@@ -139,6 +172,6 @@ assets/                         Ikon aplikasi dan splash
 - Backend dan akun pengguna.
 - Pembayaran Premium.
 - Pengenalan suara otomatis. Latihan bicara memakai contoh suara, penilaian sendiri, dan pilihan ketik dengan XP setara.
-- Build dan pengiriman ke Play Store/App Store.
+- Build cloud dan pengiriman ke Play Store/App Store (konfigurasinya sudah siap di `eas.json`, menunggu akun Expo dan akun developer toko).
 - Day 31–60.
 - AI guru/teman belajar, yang direncanakan sesudah pengguna cukup banyak.

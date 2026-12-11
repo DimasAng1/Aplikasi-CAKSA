@@ -88,7 +88,7 @@ export function ProgressScreen({
         <AppText weight="semiBold" color={colors.muted} style={styles.bodyText}>
           {progress.programComplete
             ? 'Program 30 hari sudah tuntas. Day mana pun tetap bisa kamu ulang buat berlatih.'
-            : `Kamu sedang di tahap ${plan.stage} (Day ${progress.currentDay}). Setelah Day 30 tuntas, musim berikutnya terbuka dengan level yang lebih tinggi.`}
+            : `Kamu sedang di tahap ${plan.stage} (Day ${progress.currentDay}). Musim berikutnya sesudah Day 30 sedang disiapkan dengan level yang lebih tinggi.`}
         </AppText>
       </Card>
 

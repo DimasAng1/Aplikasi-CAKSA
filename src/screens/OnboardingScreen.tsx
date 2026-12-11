@@ -366,7 +366,7 @@ export function OnboardingScreen({
           </AppText>
           <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
             Target hariannya tetap 100 XP buat semua, jadi tidak ada pilihan menit yang membingungkan.
-            Jam pilihanmu kami simpan; pengingat terjadwal menyusul pada tahap berikutnya.
+            Jam pilihanmu jadi jam pengingat belajar harian, dan bisa diubah kapan pun dari Profil.
           </AppText>
           <View style={styles.optionList}>
             {TIMES.map((item) => (

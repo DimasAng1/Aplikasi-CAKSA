@@ -47,8 +47,8 @@ export function CardsScreen({
           Yeay, semua kartu beres!
         </AppText>
         <AppText weight="semiBold" color={colors.muted} style={styles.doneText}>
-          Kartu yang tadi terasa sulit bakal ditampilkan lebih cepat, sedangkan yang sudah hafal tampil
-          lebih jarang. Jadi kamu nggak perlu menghafal semuanya sekaligus.
+          Semua kartu sudah kamu lewati satu putaran. Penilaianmu tersimpan, jadi nanti kartu bisa
+          diatur urutannya mengikuti yang paling perlu diulang. Sekarang istirahat dulu, ya.
         </AppText>
         <PrimaryButton
           title="Ulang dari awal"
