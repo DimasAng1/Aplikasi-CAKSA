@@ -103,10 +103,14 @@ diubah. **Belum ada** berarti memang belum dibangun.
 - [ ] Musim berikutnya Day 31–60.
 - [ ] AI guru/teman belajar (fase berikutnya setelah pengguna
       cukup banyak, keputusan Dimas 11 Desember 2026).
-- [ ] Kebijakan privasi, formulir Data safety Google Play, label
-      privasi App Store, dan materi listing toko (screenshot,
-      deskripsi, ikon toko 512×512 bisa diturunkan dari ikon yang
-      ada).
+- [ ] Materi listing toko: **draf siap, belum final** di
+      `docs/store-listing/` (deskripsi toko, kebijakan privasi,
+      formulir keamanan data, catatan rilis pertama). Masih perlu:
+      persetujuan teks oleh Dimas, email kontak, kebijakan privasi
+      dihosting di URL publik, screenshot dari build rilis, gambar
+      fitur 1024×500, dan pengisian formulir asli di Play Console /
+      App Store Connect. Ikon toko 512×512 bisa diturunkan dari
+      ikon yang ada.
 - [ ] Analitik untuk metrik PRD Bab 12 (aktivasi, retensi, dan
       sebagainya).
 - [ ] Akun Expo/EAS, Google Play Console, dan Apple Developer
