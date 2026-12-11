@@ -28,6 +28,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "validate:content": "node scripts/validate-content.mjs",
+    "validate:progress": "node scripts/validate-progress.mjs",
     "export:android": "expo export --platform android --output-dir dist-android",
     "lint": "expo lint"
   },

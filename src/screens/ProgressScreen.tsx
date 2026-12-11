@@ -2,17 +2,27 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { dayPlan } from '../data';
+import { reachedDayCount } from '../progress';
 import type { Palette } from '../theme';
 import type { ProgressState } from '../types';
 import { AppText, Card, FlameIcon, SectionTitle } from '../components/ui';
 
-export function lastSessions(progress: ProgressState) {
-  const sessions: { day: number; xp: number }[] = [];
-  for (let day = progress.currentDay - 6; day < progress.currentDay; day += 1) {
-    sessions.push({ day, xp: 100 });
+export interface SessionBar {
+  day: number;
+  xp: number;
+  date?: string;
+  current?: boolean;
+}
+
+export function lastSessions(progress: ProgressState): SessionBar[] {
+  const completed = progress.sessionHistory.map((entry) => ({ ...entry }));
+  if (progress.todayDone || progress.programComplete) {
+    return completed.slice(-7);
   }
-  sessions.push({ day: progress.currentDay, xp: progress.xpToday });
-  return sessions;
+  return [
+    ...completed.slice(-6),
+    { day: progress.currentDay, xp: progress.sessionXp, current: true },
+  ];
 }
 
 export function formatXp(value: number) {
@@ -30,6 +40,13 @@ export function ProgressScreen({
 }) {
   const sessions = lastSessions(progress);
   const weekTotal = sessions.reduce((sum, session) => sum + session.xp, 0);
+  const reachedDays = reachedDayCount(progress);
+  const earnedBadges = [
+    progress.streak >= 7,
+    progress.completedDayList.includes(10),
+    progress.completedDays >= 1,
+    progress.completedDayList.includes(30),
+  ].filter(Boolean).length;
   const plan = dayPlan(progress.currentDay);
   const ramp = [1, 12, 30].map((day) => {
     const p = dayPlan(day);
@@ -43,7 +60,11 @@ export function ProgressScreen({
           Progres kamu
         </AppText>
         <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
-          {progress.completedDays} dari 30 hari sudah tuntas. Garis finisnya makin kelihatan!
+          {progress.completedDays} sesi sudah tuntas
+          {progress.skippedDays.length > 0
+            ? ` dan ${progress.skippedDays.length} Day dilewati lewat tes`
+            : ''}
+          . Garis finisnya makin kelihatan!
         </AppText>
       </View>
 
@@ -53,26 +74,27 @@ export function ProgressScreen({
             Perjalanan 30 hari
           </AppText>
           <AppText weight="bold" color={colors.muted} style={styles.meta}>
-            {progress.completedDays}/30 hari
+            {reachedDays}/30 terlewati
           </AppText>
         </View>
         <View style={[styles.bar, { backgroundColor: colors.surface2, marginTop: 12 }]}>
           <View
             style={[
               styles.barFill,
-              { width: `${(progress.completedDays / 30) * 100}%`, backgroundColor: colors.primary },
+              { width: `${(reachedDays / 30) * 100}%`, backgroundColor: colors.primary },
             ]}
           />
         </View>
         <AppText weight="semiBold" color={colors.muted} style={styles.bodyText}>
-          Kamu sedang di tahap {plan.stage} (Day {progress.currentDay}). Setelah Day 30 tuntas, musim
-          berikutnya terbuka dengan level yang lebih tinggi.
+          {progress.programComplete
+            ? 'Program 30 hari sudah tuntas. Day mana pun tetap bisa kamu ulang buat berlatih.'
+            : `Kamu sedang di tahap ${plan.stage} (Day ${progress.currentDay}). Setelah Day 30 tuntas, musim berikutnya terbuka dengan level yang lebih tinggi.`}
         </AppText>
       </Card>
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`XP sesi terakhir, total ${formatXp(weekTotal)} XP dari 7 sesi. Ketuk untuk melihat total XP yang sudah terkumpul dan grafik poinnya`}
+        accessibilityLabel={`XP sesi terakhir, total ${formatXp(weekTotal)} XP dari ${sessions.length} sesi. Ketuk untuk melihat total XP yang sudah terkumpul dan grafik poinnya`}
         onPress={onXpPress}
         style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.995 : 1 }] })}>
         <Card colors={colors} style={styles.xpCard}>
@@ -88,7 +110,7 @@ export function ProgressScreen({
             </View>
           </View>
           <AppText weight="semiBold" color={colors.muted} style={styles.xpSub}>
-            7 sesi ini terkumpul {formatXp(weekTotal)} XP · total poinmu {formatXp(progress.xpTotal)} XP
+            {sessions.length} sesi ini terkumpul {formatXp(weekTotal)} XP · total poinmu {formatXp(progress.xpTotal)} XP
           </AppText>
           <View style={styles.chart}>
             {sessions.map((session, index) => {
@@ -123,9 +145,10 @@ export function ProgressScreen({
             })}
           </View>
           <AppText weight="semiBold" color={colors.muted} style={styles.bodyText}>
-            Setiap sesi yang tuntas selalu bernilai 100 XP — yang berubah adalah isinya: soalnya makin
-            sulit, jadi XP besar makin banyak datang dari soal sulit dan bicara. Ketuk box ini buat
-            melihat total poinmu dan grafik terkumpulnya.
+            {progress.sessionHistory.length === 0
+              ? 'Belum ada sesi yang tuntas. Batang Day berjalan akan terisi seiring soal yang kamu selesaikan, dan sesi tuntas bernilai 100 XP.'
+              : 'Setiap sesi yang tuntas selalu bernilai 100 XP — yang berubah adalah isinya: soalnya makin sulit, jadi XP besar makin banyak datang dari soal sulit dan bicara.'}{' '}
+            Ketuk box ini buat melihat total poinmu dan grafik terkumpulnya.
           </AppText>
         </Card>
       </Pressable>
@@ -177,40 +200,42 @@ export function ProgressScreen({
           colors={colors}
           icon={<Ionicons name="book-outline" size={25} color={colors.primaryDark} />}
           bg={colors.primarySoft}
-          value="86 kata"
-          label="Kata yang dikuasai"
+          value={`${progress.cardsDone} kartu`}
+          label="Kartu diulang"
         />
         <StatBox
           colors={colors}
           icon={<Ionicons name="locate-outline" size={25} color="#0b84a0" />}
           bg="#e0f4fa"
-          value="92%"
-          label="Jawaban tepat"
+          value={`${progress.completedDays} sesi`}
+          label="Sesi tuntas"
         />
       </View>
 
-      <SectionTitle title="Pencapaian kamu" right="4 dari 12" colors={colors} />
+      <SectionTitle title="Pencapaian kamu" right={`${earnedBadges} dari 4`} colors={colors} />
       <Card colors={colors}>
         <View style={styles.badges}>
-          <Badge colors={colors} icon={<FlameIcon size={28} />} bg="#fff3d6" label="7 Hari Beruntun" />
+          <Badge colors={colors} icon={<FlameIcon size={28} muted={progress.streak < 7} />} bg="#fff3d6" label="7 Hari Beruntun" locked={progress.streak < 7} />
           <Badge
             colors={colors}
             icon={<Ionicons name="medal-outline" size={29} color={colors.primaryDark} />}
             bg={colors.primarySoft}
             label="Day 10 Tuntas"
+            locked={!progress.completedDayList.includes(10)}
           />
           <Badge
             colors={colors}
             icon={<Ionicons name="mic-outline" size={29} color="#0b84a0" />}
             bg="#e0f4fa"
             label="Berani Bicara"
+            locked={progress.completedDays < 1}
           />
           <Badge
             colors={colors}
             icon={<Ionicons name="lock-closed-outline" size={27} color={colors.muted} />}
             bg={colors.surface2}
             label="Day 30 Tuntas"
-            locked
+            locked={!progress.completedDayList.includes(30)}
           />
         </View>
       </Card>

@@ -21,7 +21,15 @@ async function loadAppData() {
   return import(pathToFileURL(path.join(dir, 'data.mjs')).href);
 }
 
-const { DAY_TOPICS, FLASHCARDS, dayPlan, exercisesForDay, hasExercises } = await loadAppData();
+const {
+  DAY_TOPICS,
+  FLASHCARDS,
+  PLACEMENT_QUESTIONS,
+  dayPlan,
+  exercisesForDay,
+  hasExercises,
+  placementStartDay,
+} = await loadAppData();
 
 const XP_BY_DIFFICULTY = { Mudah: 5, Sedang: 10, Sulit: 15, Bicara: 20 };
 const errors = [];
@@ -136,6 +144,31 @@ for (const day of playableDays) {
 check(playableDays.length === 30, `Day yang bisa dimainkan ${playableDays.length}, harusnya 30`);
 check(totalExercises === 375, `Total soal ${totalExercises}, harusnya tepat 375`);
 
+// Tes penempatan: 10 soal campuran dari materi yang sudah ada.
+check(PLACEMENT_QUESTIONS.length === 10, `Tes penempatan berisi ${PLACEMENT_QUESTIONS.length} soal, harusnya 10`);
+const placementIds = new Set(PLACEMENT_QUESTIONS.map(({ exercise }) => exercise.id));
+check(placementIds.size === PLACEMENT_QUESTIONS.length, 'Tes penempatan punya soal dobel');
+const placementCounts = { Mudah: 0, Sedang: 0, Sulit: 0, Bicara: 0 };
+for (const { sourceDay, exercise } of PLACEMENT_QUESTIONS) {
+  placementCounts[exercise.difficulty] += 1;
+  check(
+    exercisesForDay(sourceDay).some((item) => item.id === exercise.id),
+    `Soal tes ${exercise.id} tidak ditemukan di Day ${sourceDay}`,
+  );
+  check(!/\blagi\b/i.test(JSON.stringify(exercise)), `Soal tes ${exercise.id}: ada kata "lagi" yang dihindari`);
+}
+check(placementCounts.Mudah === 3, `Tes penempatan soal mudah ${placementCounts.Mudah}, harusnya 3`);
+check(placementCounts.Sedang === 3, `Tes penempatan soal sedang ${placementCounts.Sedang}, harusnya 3`);
+check(placementCounts.Sulit === 4, `Tes penempatan soal sulit ${placementCounts.Sulit}, harusnya 4`);
+check(placementCounts.Bicara === 0, 'Tes penempatan tidak memakai soal bicara nilai-sendiri');
+const expectedStarts = [1, 1, 1, 1, 6, 6, 11, 11, 16, 16, 21];
+expectedStarts.forEach((expected, score) => {
+  check(
+    placementStartDay(score) === expected,
+    `Skor tes ${score} mulai Day ${placementStartDay(score)}, harusnya Day ${expected}`,
+  );
+});
+
 // Kartu kata: semua kolom terisi dan tidak ada kata dobel.
 const seenWords = new Set();
 for (const card of FLASHCARDS) {
@@ -161,5 +194,5 @@ const perDay = playableDays
   .join(', ');
 console.log(
   `Validasi konten lolos: 6 tahap total 100 XP/hari; ${totalExercises} soal siap dimainkan (${perDay}), ` +
-    `semua Day total tepat 100 XP; ${FLASHCARDS.length} kartu kata terisi lengkap.`,
+    `semua Day total tepat 100 XP; ${FLASHCARDS.length} kartu kata terisi lengkap, dan tes penempatan ${PLACEMENT_QUESTIONS.length} soal siap dipakai.`,
 );

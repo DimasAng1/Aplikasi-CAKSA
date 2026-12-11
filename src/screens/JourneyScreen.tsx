@@ -2,16 +2,18 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { DAY_STAGES, DAY_TOPICS, dayPlan } from '../data';
+import { reachedDayCount } from '../progress';
 import type { Palette } from '../theme';
 import type { ProgressState } from '../types';
 import { AppText, Card, Mascot, PrimaryButton, SectionTitle } from '../components/ui';
 
-export type DayStatus = 'done' | 'current' | 'next' | 'locked';
+export type DayStatus = 'done' | 'skipped' | 'current' | 'next' | 'locked';
 
 export function getDayStatus(day: number, progress: ProgressState): DayStatus {
-  if (day <= progress.completedDays) return 'done';
-  if (day === progress.currentDay && !progress.todayDone) return 'current';
-  if (day === progress.currentDay + 1 && progress.todayDone) return 'next';
+  if (progress.completedDayList.includes(day)) return 'done';
+  if (progress.skippedDays.includes(day)) return 'skipped';
+  if (day === progress.currentDay && !progress.todayDone && !progress.programComplete) return 'current';
+  if (day === progress.currentDay + 1 && progress.todayDone && !progress.programComplete) return 'next';
   return 'locked';
 }
 
@@ -27,7 +29,8 @@ export function JourneyScreen({
   onDayPress: (day: number) => void;
 }) {
   const plan = dayPlan(progress.currentDay);
-  const pct = Math.round((progress.completedDays / 30) * 100);
+  const reachedDays = reachedDayCount(progress);
+  const pct = Math.round((reachedDays / 30) * 100);
   const nextDay = Math.min(30, progress.currentDay + 1);
 
   return (
@@ -51,30 +54,39 @@ export function JourneyScreen({
               {DAY_TOPICS[progress.currentDay - 1]}
             </AppText>
             <AppText weight="semiBold" color={colors.muted} style={styles.heroText}>
-              {progress.todayDone
-                ? `Sesi hari ini sudah tuntas, streak aman. Besok kita lanjut ke Day ${nextDay}.`
-                : `${progress.questionsDone} dari ${plan.total} soal sudah beres · ${progress.xpToday} dari 100 XP terkumpul.`}
+              {progress.programComplete
+                ? 'Program 30 hari sudah tuntas. Semua Day tetap terbuka buat ulangan.'
+                : progress.todayDone
+                  ? `Sesi hari ini sudah tuntas, streak aman. Besok kita lanjut ke Day ${nextDay}.`
+                  : `${progress.questionsDone} dari ${plan.total} soal sudah beres · ${progress.sessionXp} dari 100 XP sesi terkumpul.`}
             </AppText>
           </View>
           <Mascot size={78} />
         </View>
         <View style={styles.heroStats}>
-          <Stat colors={colors} text={`${progress.completedDays} dari 30 tuntas`} />
+          <Stat colors={colors} text={`${progress.completedDays} sesi tuntas`} />
+          {progress.skippedDays.length > 0 ? (
+            <Stat colors={colors} text={`${progress.skippedDays.length} Day dilewati tes`} />
+          ) : null}
           <Stat colors={colors} text={`${pct}% perjalanan`} />
           <Stat colors={colors} text={`Streak ${progress.streak} hari`} />
         </View>
         <PrimaryButton
           title={
-            progress.todayDone
-              ? `Intip Day ${nextDay} buat besok`
-              : `Lanjut Day ${progress.currentDay} · soal ${progress.questionsDone + 1}`
+            progress.programComplete
+              ? 'Ulang Day 30'
+              : progress.todayDone
+                ? `Intip Day ${nextDay} buat besok`
+                : progress.questionsDone > 0
+                  ? `Lanjut Day ${progress.currentDay} · soal ${progress.questionsDone + 1}`
+                  : `Mulai Day ${progress.currentDay}`
           }
           colors={colors}
-          onPress={progress.todayDone ? () => onDayPress(nextDay) : onStart}
+          onPress={progress.todayDone && !progress.programComplete ? () => onDayPress(nextDay) : onStart}
         />
       </Card>
 
-      <SectionTitle title="Peta Day 1–30" right={`${progress.completedDays} dari 30 tuntas`} colors={colors} />
+      <SectionTitle title="Peta Day 1–30" right={`${reachedDays} dari 30 terlewati`} colors={colors} />
       <Card colors={colors} style={styles.calendarCard}>
         {DAY_STAGES.map((stage, stageIndex) => (
           <View key={stage}>
@@ -93,7 +105,9 @@ export function JourneyScreen({
                 const dayColors =
                   status === 'done'
                     ? { bg: colors.primary, fg: '#fff', border: 'transparent', shadow: colors.primaryDark }
-                    : status === 'current'
+                    : status === 'skipped'
+                      ? { bg: colors.primarySoft, fg: colors.primaryDark, border: colors.primary, shadow: 'transparent' }
+                      : status === 'current'
                       ? { bg: '#fff3d6', fg: '#92600a', border: colors.yellow, shadow: '#e0a81e' }
                       : status === 'next'
                         ? { bg: colors.surface, fg: colors.coralDark, border: colors.coral, shadow: 'transparent' }
@@ -109,12 +123,15 @@ export function JourneyScreen({
                       {
                         backgroundColor: dayColors.bg,
                         borderColor: dayColors.border,
-                        borderStyle: status === 'next' ? 'dashed' : 'solid',
+                        borderStyle: status === 'next' || status === 'skipped' ? 'dashed' : 'solid',
                         shadowColor: dayColors.shadow,
                         transform: [{ translateY: pressed ? 2 : 0 }],
                       },
                     ]}>
                     {status === 'done' ? <Ionicons name="checkmark" size={17} color="#fff" /> : null}
+                    {status === 'skipped' ? (
+                      <Ionicons name="play-skip-forward-outline" size={16} color={colors.primaryDark} />
+                    ) : null}
                     <AppText weight="extraBold" color={dayColors.fg} style={styles.dayNumber}>
                       {day}
                     </AppText>
@@ -123,9 +140,11 @@ export function JourneyScreen({
                         ? 'Hari ini'
                         : status === 'next'
                           ? 'Besok'
-                          : status === 'locked'
-                            ? `${dayPlan(day).total} soal`
-                            : 'Tuntas'}
+                          : status === 'skipped'
+                            ? 'Dilewati'
+                            : status === 'locked'
+                              ? `${dayPlan(day).total} soal`
+                              : 'Tuntas'}
                     </AppText>
                   </Pressable>
                 );
@@ -136,12 +155,16 @@ export function JourneyScreen({
 
         <View style={styles.legend}>
           <Legend colors={colors} bg={colors.primary} label="Selesai" />
+          {progress.skippedDays.length > 0 ? (
+            <Legend colors={colors} bg={colors.primarySoft} border={colors.primary} label="Dilewati tes" />
+          ) : null}
           <Legend colors={colors} bg="#fff3d6" border={colors.yellow} label="Hari ini" />
           <Legend colors={colors} bg={colors.surface2} label="Terkunci" />
         </View>
         <AppText weight="semiBold" color={colors.muted} style={styles.note}>
           “Day” itu urutan belajar, bukan tanggal di kalender dinding. Kalau suatu hari kamu berhalangan,
-          urutannya tetap menunggu — nggak ada lubang, nggak ada rasa bersalah. Komposisi soalnya naik
+          urutannya tetap menunggu — nggak ada lubang, nggak ada rasa bersalah. Day yang dilewati lewat
+          tes tetap bisa dimainkan sebagai ulangan, tanpa XP harian dan tanpa mengubah streak. Komposisi soalnya naik
           pelan-pelan: bicara ringan sejak Day 1, soal sulit mulai Day 6, dan soal mudah makin sedikit
           tiap tahap. Selesai Day 30, musim berikutnya terbuka dengan level yang lebih tinggi.
         </AppText>

@@ -79,7 +79,7 @@ export function CardsScreen({
           Kartu kata
         </AppText>
         <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
-          Kata dan frasa kunci dari Day 1–12. Ketuk kartunya buat lihat artinya.
+          Kata dan frasa kunci dari Day 1–30. Ketuk kartunya buat lihat artinya.
         </AppText>
       </View>
 

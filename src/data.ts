@@ -59,13 +59,28 @@ export function dayPlan(day: number): DayPlan {
 }
 
 export const initialProgress: ProgressState = {
-  currentDay: 12,
-  completedDays: 11,
-  questionsDone: 7,
-  xpToday: 35,
-  xpTotal: 1135,
-  streak: 12,
+  version: 2,
+  onboardingComplete: false,
+  goal: null,
+  studyTime: null,
+  selfLevel: null,
+  placementScore: null,
+  startDay: 1,
+  currentDay: 1,
+  completedDays: 0,
+  completedDayList: [],
+  skippedDays: [],
+  questionsDone: 0,
+  sessionXp: 0,
+  xpToday: 0,
+  xpTotal: 0,
+  streak: 0,
   todayDone: false,
+  programComplete: false,
+  lastActiveDate: null,
+  lastCompletedDate: null,
+  streakResetNoticeDate: null,
+  sessionHistory: [],
   cardIndex: 0,
   cardsDone: 0,
   cardRatings: {},
@@ -77,7 +92,6 @@ export const initialProgress: ProgressState = {
 /**
  * Sesi penuh Day 12: 13 soal dengan komposisi 9 mudah, 2 sedang,
  * 1 sulit, dan 1 bicara. Totalnya tepat 100 XP.
- * Tujuh soal pertama adalah bagian yang sudah selesai pada data contoh.
  */
 export const DAY_12_EXERCISES: Exercise[] = [
   {
@@ -278,6 +292,49 @@ export function exercisesForDay(day: number): Exercise[] {
 
 export function hasExercises(day: number): boolean {
   return exercisesForDay(day).length > 0;
+}
+
+export interface PlacementQuestion {
+  sourceDay: number;
+  exercise: Exercise;
+}
+
+/**
+ * Tes penempatan memakai 10 soal yang sudah ada di kurikulum.
+ * Urutannya naik dari materi fondasi ke materi tahap akhir:
+ * 3 mudah, 3 sedang, dan 4 sulit. Tes ini tidak memberi XP
+ * dan tidak mengubah streak.
+ */
+const PLACEMENT_REFS: { day: number; id: string }[] = [
+  { day: 1, id: 'd01-06' },
+  { day: 3, id: 'd03-07' },
+  { day: 6, id: 'd06-10' },
+  { day: 6, id: 'd06-12' },
+  { day: 11, id: 'd11-10' },
+  { day: 11, id: 'd11-12' },
+  { day: 16, id: 'd16-08' },
+  { day: 16, id: 'd16-11' },
+  { day: 21, id: 'd21-09' },
+  { day: 26, id: 'd26-08' },
+];
+
+export const PLACEMENT_QUESTIONS: PlacementQuestion[] = PLACEMENT_REFS.flatMap((ref) => {
+  const exercise = exercisesForDay(ref.day).find((item) => item.id === ref.id);
+  return exercise ? [{ sourceDay: ref.day, exercise }] : [];
+});
+
+/**
+ * Pemetaan hasil tes ke Day mulai. Titik mulai selalu awal tahap
+ * supaya pengguna masuk ke materi dengan urutan yang rapi.
+ * Skor 10 tetap mulai Day 21, bukan Day 26, karena 10 soal saja
+ * belum cukup buat melewati tahap Makin lancar seluruhnya.
+ */
+export function placementStartDay(score: number): number {
+  if (score >= 10) return 21;
+  if (score >= 8) return 16;
+  if (score >= 6) return 11;
+  if (score >= 4) return 6;
+  return 1;
 }
 
 export const FLASHCARDS: Flashcard[] = [

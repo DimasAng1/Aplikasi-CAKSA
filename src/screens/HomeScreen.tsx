@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { DAY_TOPICS, dayPlan } from '../data';
+import { localDateKey, reachedDayCount } from '../progress';
 import type { Palette } from '../theme';
 import type { ProgressState } from '../types';
 import {
@@ -39,20 +40,32 @@ export function HomeScreen({
 }) {
   const plan = dayPlan(progress.currentDay);
   const xpPct = Math.round(Math.min(100, progress.xpToday));
-  const xpLeft = Math.max(0, 100 - progress.xpToday);
+  const xpLeft = Math.max(0, 100 - progress.sessionXp);
   const qLeft = Math.max(0, plan.total - progress.questionsDone);
   const nextDay = Math.min(30, progress.currentDay + 1);
-  const nextPlan = dayPlan(nextDay);
+  const displayDay = progress.todayDone && progress.currentDay < 30 ? nextDay : progress.currentDay;
+  const displayPlan = dayPlan(displayDay);
+  const reachedDays = reachedDayCount(progress);
+  const showStreakResetNotice =
+    progress.streakResetNoticeDate === localDateKey() && !progress.todayDone && !progress.programComplete;
 
-  const greetSub = progress.todayDone
-    ? `Day ${progress.currentDay} sudah tuntas. Istirahat pun bagian dari belajar.`
-    : progress.questionsDone > 0
-      ? `Sesi Day ${progress.currentDay} sudah jalan ${progress.questionsDone} soal. Sedikit menuju tuntas, semangat!`
-      : `Sesi Day ${progress.currentDay} menunggumu. Mulai dari soal yang ringan dulu, yuk.`;
+  const greetSub = progress.programComplete
+    ? 'Program 30 hari sudah kamu tuntaskan. Kamu boleh mengulang Day mana pun buat menjaga ingatan tetap segar.'
+    : progress.todayDone
+      ? `Day ${progress.currentDay} sudah tuntas. Istirahat pun bagian dari belajar.`
+      : progress.questionsDone > 0
+        ? `Sesi Day ${progress.currentDay} sudah jalan ${progress.questionsDone} soal. Sedikit menuju tuntas, semangat!`
+        : `Sesi Day ${progress.currentDay} menunggumu. Mulai dari soal yang ringan dulu, yuk.`;
 
-  const goalText = progress.todayDone
-    ? `Tuntas! 100 XP terkumpul dan streak kamu aman. Kerja bagus — sekarang waktunya santai.`
-    : `Sisa ${xpLeft} XP dari ${qLeft} soal penutup sesi ini. Soal yang makin sulit memberi XP yang makin besar, jadi bagian akhirnya paling seru.`;
+  const goalText = progress.programComplete
+    ? 'Semua sesi utama sudah tuntas. Ulangan tetap terbuka kapan pun kamu mau berlatih.'
+    : progress.todayDone
+      ? progress.xpToday >= 100
+        ? 'Tuntas! 100 XP terkumpul hari ini dan streak kamu aman. Kerja bagus — sekarang waktunya santai.'
+        : `Sesi Day ${progress.currentDay} tuntas dan streak kamu aman. XP yang masuk hari ini ${progress.xpToday}; total sesi tetap 100 XP.`
+      : progress.sessionXp > progress.xpToday
+        ? `Sesi Day ${progress.currentDay} sudah mengumpulkan ${progress.sessionXp}/100 XP. XP kalender hari ini mulai dari ${progress.xpToday}; selesaikan sisa ${qLeft} soal buat menyalakan streak.`
+        : `Sisa ${xpLeft} XP dari ${qLeft} soal penutup sesi ini. Soal yang makin sulit memberi XP yang makin besar, jadi bagian akhirnya paling seru.`;
 
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -73,21 +86,29 @@ export function HomeScreen({
           onPress={() =>
             Alert.alert(
               'Streak kamu',
-              progress.todayDone
-                ? `Streak kamu ${progress.streak} hari dan sudah aman hari ini. Besok kita lanjut ke Day ${nextDay}, ya.`
-                : `Streak kamu sudah ${progress.streak} hari, keren! Selesaikan sesi Day ${progress.currentDay} hari ini biar apinya bertambah.`,
+              progress.programComplete
+                ? `Streak terakhirmu ${progress.streak} hari. Program 30 hari sudah tuntas, jadi tidak ada sesi wajib berikutnya.`
+                : progress.todayDone
+                  ? `Streak kamu ${progress.streak} hari dan sudah aman hari ini. Besok kita lanjut ke Day ${nextDay}, ya.`
+                  : progress.streak > 0
+                    ? `Streak kamu sudah ${progress.streak} hari, keren! Selesaikan sesi Day ${progress.currentDay} hari ini biar apinya bertambah.`
+                    : `Streak kamu masih 0 hari. Selesaikan sesi Day ${progress.currentDay} hari ini buat menyalakan api pertamamu.`,
             )
           }
           style={[
             styles.flamePill,
             { backgroundColor: colors.flameBg, borderColor: colors.flameBorder, shadowColor: colors.flameBorder },
           ]}>
-          <FlameIcon size={26} />
+          <FlameIcon size={26} muted={!progress.todayDone && !progress.programComplete} />
           <AppText weight="extraBold" color={colors.flameText} style={styles.flameNumber}>
             {progress.streak}
           </AppText>
           <AppText weight="extraBold" color="#ea580c" style={styles.flameLabel}>
-            hari streak
+            {progress.todayDone || progress.programComplete
+              ? 'hari streak'
+              : progress.streak > 0
+                ? 'hari · lanjut hari ini'
+                : 'hari · mulai hari ini'}
           </AppText>
         </Pressable>
       </View>
@@ -100,6 +121,21 @@ export function HomeScreen({
           {greetSub}
         </AppText>
       </View>
+
+      {showStreakResetNotice ? (
+        <Card colors={colors} style={styles.resetNotice}>
+          <FlameIcon size={30} muted />
+          <View style={{ flex: 1 }}>
+            <AppText weight="extraBold" color={colors.ink} style={styles.resetNoticeTitle}>
+              Streak mulai dari awal hari ini
+            </AppText>
+            <AppText weight="semiBold" color={colors.muted} style={styles.resetNoticeText}>
+              Nggak apa-apa, hidup memang kadang padat. Day belajarmu tetap menunggu di urutan yang sama;
+              satu sesi tuntas hari ini menyalakan apinya kembali.
+            </AppText>
+          </View>
+        </Card>
+      ) : null}
 
       <View style={[styles.goalCard, { shadowColor: '#08634d' }]}>
         <View style={styles.goalCircle} />
@@ -130,9 +166,11 @@ export function HomeScreen({
             ))}
           </View>
           <AppText weight="bold" color="rgba(255,255,255,0.9)" style={styles.goalLabel}>
-            {progress.todayDone
-              ? 'Sesi hari ini tuntas — streak aman, tenang aja'
-              : `${progress.questionsDone} dari ${plan.total} soal beres · 1 sesi tuntas menjaga streak`}
+            {progress.programComplete
+              ? 'Program 30 hari tuntas — ulangan tetap terbuka'
+              : progress.todayDone
+                ? 'Sesi hari ini tuntas — streak aman, tenang aja'
+                : `${progress.questionsDone} dari ${plan.total} soal beres · sesi ${progress.sessionXp}/100 XP`}
           </AppText>
         </View>
       </View>
@@ -141,45 +179,53 @@ export function HomeScreen({
         <View style={styles.sessionHead}>
           <View style={{ flex: 1 }}>
             <AppText weight="extraBold" color={colors.primaryDark} style={styles.eyebrow}>
-              {progress.todayDone
-                ? `Besok · Day ${nextDay}`
-                : `Sesi hari ini · Day ${progress.currentDay} · ${plan.stage}`}
+              {progress.programComplete
+                ? 'Program selesai · Day 30'
+                : progress.todayDone
+                  ? `Besok · Day ${nextDay}`
+                  : `Sesi hari ini · Day ${progress.currentDay} · ${plan.stage}`}
             </AppText>
             <AppText weight="extraBold" color={colors.ink} style={styles.sessionTitle}>
-              {DAY_TOPICS[(progress.todayDone ? nextDay : progress.currentDay) - 1]}
+              {DAY_TOPICS[displayDay - 1]}
             </AppText>
           </View>
           <View style={styles.sessionMeta}>
             <AppText weight="extraBold" color={colors.ink} style={styles.metaStrong}>
-              {progress.todayDone ? `${nextPlan.total} soal` : `${progress.questionsDone}/${plan.total} soal`}
+              {progress.programComplete ? '30 Day' : progress.todayDone ? `${displayPlan.total} soal` : `${progress.questionsDone}/${plan.total} soal`}
             </AppText>
             <AppText weight="bold" color={colors.muted} style={styles.metaText}>
-              {progress.todayDone ? '100 XP' : `${progress.xpToday}/100 XP`}
+              {progress.programComplete ? 'Tuntas' : progress.todayDone ? '100 XP' : `${progress.sessionXp}/100 XP sesi`}
             </AppText>
           </View>
         </View>
         <View style={styles.tierRow}>
-          <TierChip difficulty="Mudah" label={`Mudah 5 XP ×${(progress.todayDone ? nextPlan : plan).easy}`} />
-          <TierChip difficulty="Sedang" label={`Sedang 10 XP ×${(progress.todayDone ? nextPlan : plan).medium}`} />
-          {(progress.todayDone ? nextPlan : plan).hard > 0 ? (
-            <TierChip difficulty="Sulit" label={`Sulit 15 XP ×${(progress.todayDone ? nextPlan : plan).hard}`} />
+          <TierChip difficulty="Mudah" label={`Mudah 5 XP ×${displayPlan.easy}`} />
+          <TierChip difficulty="Sedang" label={`Sedang 10 XP ×${displayPlan.medium}`} />
+          {displayPlan.hard > 0 ? (
+            <TierChip difficulty="Sulit" label={`Sulit 15 XP ×${displayPlan.hard}`} />
           ) : null}
-          <TierChip difficulty="Bicara" label={`Bicara 20 XP ×${(progress.todayDone ? nextPlan : plan).speak}`} />
+          <TierChip difficulty="Bicara" label={`Bicara 20 XP ×${displayPlan.speak}`} />
         </View>
         <AppText weight="semiBold" color={colors.muted} style={styles.sessionNote}>
-          {progress.todayDone
-            ? `Day ${nextDay} sudah siap buat besok. Istirahat dulu, ya — besok kita lanjut dengan semangat baru.`
-            : 'XP dibagi menurut kesulitan: soal mudah memberi poin kecil, soal sulit dan bicara memberi poin besar. Total sesi ini pas 100 XP.'}
+          {progress.programComplete
+            ? 'Kamu sudah sampai garis finis. Mengulang materi tidak menambah XP, tapi membantu kata dan kalimatnya tetap nempel.'
+            : progress.todayDone
+              ? `Day ${nextDay} sudah siap buat besok. Istirahat dulu, ya — besok kita lanjut dengan semangat baru.`
+              : 'XP dibagi menurut kesulitan: soal mudah memberi poin kecil, soal sulit dan bicara memberi poin besar. Total sesi ini pas 100 XP.'}
         </AppText>
         <PrimaryButton
           title={
-            progress.todayDone
-              ? `Intip Day ${nextDay} di perjalanan`
-              : `Lanjut belajar · soal ${progress.questionsDone + 1}`
+            progress.programComplete
+              ? 'Ulang Day 30'
+              : progress.todayDone
+                ? `Intip Day ${nextDay} di perjalanan`
+                : progress.questionsDone > 0
+                  ? `Lanjut belajar · soal ${progress.questionsDone + 1}`
+                  : `Mulai Day ${progress.currentDay}`
           }
           colors={colors}
-          variant={progress.todayDone ? 'ghost' : 'primary'}
-          onPress={progress.todayDone ? onJourney : onStart}
+          variant={progress.todayDone && !progress.programComplete ? 'ghost' : 'primary'}
+          onPress={progress.todayDone && !progress.programComplete ? onJourney : onStart}
         />
       </Card>
 
@@ -193,19 +239,21 @@ export function HomeScreen({
               Perjalanan 30 hari
             </AppText>
             <AppText weight="bold" color={colors.muted} style={styles.teaserMeta}>
-              {progress.completedDays}/30 tuntas
+              {reachedDays}/30 terlewati
             </AppText>
           </View>
           <View style={[styles.bar, { backgroundColor: colors.surface2 }]}>
             <View
               style={[
                 styles.barFill,
-                { width: `${(progress.completedDays / 30) * 100}%`, backgroundColor: colors.primary },
+                { width: `${(reachedDays / 30) * 100}%`, backgroundColor: colors.primary },
               ]}
             />
           </View>
           <AppText weight="semiBold" color={colors.muted} style={styles.teaserSub}>
-            Sekarang Day {progress.currentDay} · tahap {plan.stage}. Petanya ada di tombol kalender di tengah, ya.
+            {progress.completedDays} sesi tuntas
+            {progress.skippedDays.length > 0 ? ` · ${progress.skippedDays.length} Day dilewati lewat tes` : ''}
+            {' '}· sekarang Day {progress.currentDay}, tahap {plan.stage}. Petanya ada di tombol kalender di tengah, ya.
           </AppText>
         </View>
         <Ionicons name="chevron-forward" size={22} color={colors.muted} />
@@ -219,8 +267,8 @@ export function HomeScreen({
           iconBg="#fff3d6"
           iconColor="#d9930d"
           title={`Kumpulkan 100 XP di Day ${progress.currentDay}`}
-          value={`${progress.xpToday}/100`}
-          ratio={progress.xpToday / 100}
+          value={`${progress.sessionXp}/100`}
+          ratio={progress.sessionXp / 100}
           barColor={colors.yellow}
         />
         <Mission
@@ -239,7 +287,7 @@ export function HomeScreen({
           </View>
           <View style={{ flex: 1 }}>
             <AppText weight="extraBold" color={colors.ink} style={styles.missionTitle}>
-              Ulang kartu kata Day 1–12
+              Ulang kartu kata Day 1–30
             </AppText>
             <AppText weight="semiBold" color={colors.muted} style={styles.missionSub}>
               Biar kata-katanya nempel terus
@@ -319,6 +367,9 @@ const styles = StyleSheet.create({
   greet: { marginTop: 14, marginBottom: 16 },
   greetTitle: { fontSize: 25, letterSpacing: -0.3 },
   greetSub: { marginTop: 4, fontSize: 14.5, lineHeight: 21 },
+  resetNotice: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 16 },
+  resetNoticeTitle: { fontSize: 15.5 },
+  resetNoticeText: { marginTop: 4, fontSize: 13, lineHeight: 19 },
   goalCard: {
     overflow: 'hidden',
     flexDirection: 'row',

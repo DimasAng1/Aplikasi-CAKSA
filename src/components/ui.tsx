@@ -142,15 +142,15 @@ export function SectionTitle({
   );
 }
 
-export function FlameIcon({ size = 26 }: { size?: number }) {
+export function FlameIcon({ size = 26, muted = false }: { size?: number; muted?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessibilityLabel="Api streak">
       <Path
-        fill="#f97316"
+        fill={muted ? '#9ca3af' : '#f97316'}
         d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"
       />
       <Path
-        fill="#fbbf24"
+        fill={muted ? '#d1d5db' : '#fbbf24'}
         d="M12 21.4c-2.3 0-4.1-1.8-4.1-4 0-1.6.9-2.8 1.8-4 .7-1 1.5-2 1.9-3.3 1.7 1.4 4.5 4.1 4.5 7.3 0 2.2-1.8 4-4.1 4z"
       />
     </Svg>

@@ -10,9 +10,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DAY_TOPICS, FLASHCARDS, dayPlan, hasExercises, initialProgress } from './src/data';
+import {
+  completeCurrentDay,
+  finishOnboarding,
+  migrateLegacyProgress,
+  normalizeProgressForDate,
+  type OnboardingChoices,
+} from './src/progress';
 import { darkPalette, lightPalette } from './src/theme';
 import type { ProgressState, TabKey } from './src/types';
 import {
@@ -27,10 +34,12 @@ import { CardsScreen } from './src/screens/CardsScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { JourneyScreen, getDayStatus } from './src/screens/JourneyScreen';
 import { LessonScreen } from './src/screens/LessonScreen';
+import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { ProgressScreen, formatXp, lastSessions } from './src/screens/ProgressScreen';
 
-const STORAGE_KEY = 'caksa-progress-v1';
+const STORAGE_KEY = 'caksa-progress-v2';
+const LEGACY_STORAGE_KEY = 'caksa-progress-v1';
 
 export default function App() {
   return (
@@ -58,18 +67,44 @@ function CaksaApp() {
 
   const colors = progress.darkMode ? darkPalette : lightPalette;
 
+  const persist = useCallback((next: ProgressState) => {
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     let active = true;
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((saved) => {
+    Promise.all([
+      AsyncStorage.getItem(STORAGE_KEY),
+      AsyncStorage.getItem(LEGACY_STORAGE_KEY),
+    ])
+      .then(([saved, legacySaved]) => {
         if (!active) return;
         if (saved) {
           const parsed = JSON.parse(saved) as Partial<ProgressState>;
-          setProgress({ ...initialProgress, ...parsed });
+          const merged: ProgressState = {
+            ...initialProgress,
+            ...parsed,
+            version: 2,
+            completedDayList: parsed.completedDayList ?? [],
+            skippedDays: parsed.skippedDays ?? [],
+            sessionHistory: parsed.sessionHistory ?? [],
+            cardRatings: parsed.cardRatings ?? {},
+          };
+          const normalized = normalizeProgressForDate(merged);
+          setProgress(normalized);
+          persist(normalized);
+          return;
+        }
+        if (legacySaved) {
+          const legacy = JSON.parse(legacySaved) as Partial<ProgressState>;
+          const migrated = migrateLegacyProgress(legacy);
+          setProgress(migrated);
+          persist(migrated);
+          AsyncStorage.removeItem(LEGACY_STORAGE_KEY).catch(() => undefined);
         }
       })
       .catch(() => {
-        // Data contoh tetap dipakai bila penyimpanan lokal tidak terbaca.
+        // Bila penyimpanan lokal tidak terbaca, pengguna mulai dari sambutan.
       })
       .finally(() => {
         if (active) setHydrated(true);
@@ -77,16 +112,32 @@ function CaksaApp() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [persist]);
 
-  const persist = useCallback((next: ProgressState) => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next)).catch(() => undefined);
-  }, []);
+  const refreshDate = useCallback(() => {
+    setProgress((current) => {
+      const normalized = normalizeProgressForDate(current);
+      if (JSON.stringify(normalized) !== JSON.stringify(current)) persist(normalized);
+      return normalized;
+    });
+  }, [persist]);
+
+  useEffect(() => {
+    if (!hydrated) return undefined;
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') refreshDate();
+    });
+    const timer = setInterval(refreshDate, 60_000);
+    return () => {
+      subscription.remove();
+      clearInterval(timer);
+    };
+  }, [hydrated, refreshDate]);
 
   const updateProgress = useCallback(
     (patch: Partial<ProgressState>) => {
       setProgress((current) => {
-        const next = { ...current, ...patch };
+        const next = { ...normalizeProgressForDate(current), ...patch };
         persist(next);
         return next;
       });
@@ -94,44 +145,75 @@ function CaksaApp() {
     [persist],
   );
 
+  const finishOnboardingFlow = useCallback(
+    (choices: OnboardingChoices) => {
+      setProgress((current) => {
+        const next = finishOnboarding(current, choices);
+        persist(next);
+        return next;
+      });
+      setTab('home');
+      setLesson(null);
+      setSelectedDay(null);
+      setXpDetailOpen(false);
+    },
+    [persist],
+  );
+
   const resetProgress = useCallback(() => {
-    setProgress(initialProgress);
-    persist(initialProgress);
+    setProgress((current) => {
+      const next: ProgressState = {
+        ...initialProgress,
+        darkMode: current.darkMode,
+        reminder: current.reminder,
+        sound: current.sound,
+      };
+      persist(next);
+      return next;
+    });
     setTab('home');
     setLesson(null);
+    setSelectedDay(null);
+    setXpDetailOpen(false);
   }, [persist]);
 
   const startLesson = useCallback(() => {
+    const normalized = normalizeProgressForDate(progress);
+    if (JSON.stringify(normalized) !== JSON.stringify(progress)) {
+      setProgress(normalized);
+      persist(normalized);
+    }
     setSelectedDay(null);
     setXpDetailOpen(false);
-    setLesson({ day: progress.currentDay, repeat: progress.todayDone, runId: Date.now() });
-  }, [progress.currentDay, progress.todayDone]);
+    setLesson({
+      day: normalized.currentDay,
+      repeat: normalized.todayDone || normalized.programComplete,
+      runId: Date.now(),
+    });
+  }, [persist, progress]);
 
   // Membuka sesi Day tertentu dari peta perjalanan. Day yang bukan sesi
   // hari ini dimainkan sebagai ulangan, jadi XP dan streak tidak berubah.
   const startDay = useCallback(
     (day: number) => {
+      const normalized = normalizeProgressForDate(progress);
+      if (JSON.stringify(normalized) !== JSON.stringify(progress)) {
+        setProgress(normalized);
+        persist(normalized);
+      }
       setSelectedDay(null);
       setXpDetailOpen(false);
-      const isTodaySession = day === progress.currentDay && !progress.todayDone;
+      const isTodaySession =
+        day === normalized.currentDay && !normalized.todayDone && !normalized.programComplete;
       setLesson({ day, repeat: !isTodaySession, runId: Date.now() });
     },
-    [progress.currentDay, progress.todayDone],
+    [persist, progress],
   );
 
   const completeLesson = useCallback(
     (earned: number) => {
       setProgress((current) => {
-        if (current.todayDone) return current;
-        const next: ProgressState = {
-          ...current,
-          completedDays: current.currentDay,
-          questionsDone: dayPlan(current.currentDay).total,
-          xpToday: 100,
-          xpTotal: current.xpTotal + earned,
-          streak: current.streak + 1,
-          todayDone: true,
-        };
+        const next = completeCurrentDay(current, earned);
         persist(next);
         return next;
       });
@@ -173,7 +255,9 @@ function CaksaApp() {
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <StatusBar style={progress.darkMode ? 'light' : 'dark'} />
       <SafeAreaView edges={['top']} style={styles.safeArea}>
-        {lesson ? (
+        {!progress.onboardingComplete ? (
+          <OnboardingScreen colors={colors} onFinish={finishOnboardingFlow} />
+        ) : lesson ? (
           <LessonScreen
             key={lesson.runId}
             day={lesson.day}
@@ -286,14 +370,14 @@ function DayDetailModal({
   const playable = hasExercises(day);
   const statusText =
     status === 'done'
-      ? playable
-        ? 'Sudah tuntas · 100 XP terkumpul. Kamu bisa mengulang materinya kapan saja; ulangan nggak menambah XP, tapi ilmunya makin nempel.'
-        : 'Sudah tuntas · 100 XP terkumpul. Soal ulangan Day ini menyusul bersama materi lengkapnya.'
-      : status === 'current'
-        ? `Sesi hari ini · ${progress.questionsDone} dari ${plan.total} soal sudah beres, ${progress.xpToday} XP terkumpul. Selesaikan sesi ini biar streak kamu bertambah.`
-        : status === 'next'
-          ? 'Siap buat besok. Istirahat dulu, ya — besok kita lanjut ke sini dengan semangat baru.'
-          : `Masih terkunci. Selesaikan Day ${day - 1} dulu, nanti yang ini kebuka sendiri.`;
+      ? 'Sudah tuntas · 100 XP terkumpul. Kamu bisa mengulang materinya kapan saja; ulangan nggak menambah XP, tapi ilmunya makin nempel.'
+      : status === 'skipped'
+        ? 'Day ini kamu lewati lewat tes penempatan, jadi tidak memberi XP dan tidak mengubah streak. Materinya tetap bisa kamu mainkan sebagai ulangan kapan saja.'
+        : status === 'current'
+          ? `Sesi hari ini · ${progress.questionsDone} dari ${plan.total} soal sudah beres, ${progress.sessionXp} XP sesi terkumpul. Selesaikan sesi ini biar streak kamu bertambah.`
+          : status === 'next'
+            ? 'Siap buat besok. Istirahat dulu, ya — besok kita lanjut ke sini dengan semangat baru.'
+            : `Masih terkunci. Tuntaskan Day ${progress.currentDay} dan Day sesudahnya secara berurutan, nanti yang ini kebuka sendiri.`;
 
   return (
     <SheetModal visible onClose={onClose} colors={colors}>
@@ -335,25 +419,27 @@ function DayDetailModal({
 
         {status === 'current' ? (
           <PrimaryButton
-            title={`Lanjut belajar · soal ${progress.questionsDone + 1}`}
+            title={
+              progress.questionsDone > 0
+                ? `Lanjut belajar · soal ${progress.questionsDone + 1}`
+                : `Mulai Day ${day}`
+            }
             colors={colors}
             onPress={onStart}
           />
-        ) : playable ? (
+        ) : (status === 'done' || status === 'skipped') && playable ? (
           <PrimaryButton
-            title={status === 'done' ? `Ulangi materi Day ${day}` : `Mainkan Day ${day}`}
+            title={
+              status === 'skipped'
+                ? `Mainkan Day ${day} sebagai ulangan`
+                : `Ulangi materi Day ${day}`
+            }
             colors={colors}
             onPress={() => onPlay(day)}
           />
         ) : (
           <PrimaryButton
-            title={
-              status === 'done'
-                ? 'Soal ulangan menyusul'
-                : status === 'next'
-                  ? 'Mulai besok'
-                  : 'Masih terkunci'
-            }
+            title={status === 'next' ? 'Mulai besok' : 'Masih terkunci'}
             colors={colors}
             disabled
           />
@@ -378,8 +464,6 @@ function XpDetailModal({
 }) {
   const sessions = lastSessions(progress);
   const weekTotal = sessions.reduce((sum, session) => sum + session.xp, 0);
-  const daysBefore = progress.todayDone ? progress.completedDays - 1 : progress.completedDays;
-  const xpBefore = daysBefore * 100;
   let cumulative = progress.xpTotal - weekTotal;
   const bars = sessions.map((session) => {
     cumulative += session.xp;
@@ -413,7 +497,7 @@ function XpDetailModal({
               {formatXp(progress.xpTotal)} XP
             </AppText>
             <AppText weight="semiBold" color="rgba(255,255,255,0.88)" style={styles.xpTotalSub}>
-              7 sesi terakhir menyumbang {formatXp(weekTotal)} XP
+              {sessions.length} sesi terakhir menyumbang {formatXp(weekTotal)} XP
             </AppText>
           </View>
         </View>
@@ -422,16 +506,17 @@ function XpDetailModal({
           Grafik poin terkumpul
         </AppText>
         <AppText weight="semiBold" color={colors.muted} style={styles.chartSub}>
-          Angka di atas tiap batang adalah total XP-mu sampai sesi itu selesai. Batang kuning adalah Day{' '}
-          {progress.currentDay}
-          {progress.todayDone ? '.' : ' yang sedang berjalan.'}
+          Angka di atas tiap batang adalah total XP-mu sampai sesi itu selesai.
+          {progress.todayDone || progress.programComplete
+            ? ' Batang kuning adalah sesi tuntas terakhir.'
+            : ` Batang kuning adalah Day ${progress.currentDay} yang sedang berjalan.`}
         </AppText>
         <View style={styles.cumulativeChart}>
           {bars.map((bar, index) => {
             const today = index === bars.length - 1;
-            const height = Math.max(12, Math.round((bar.cumulative / progress.xpTotal) * 118));
+            const height = Math.max(12, Math.round((bar.cumulative / Math.max(1, progress.xpTotal)) * 118));
             return (
-              <View key={bar.day} style={styles.cumulativeDay}>
+              <View key={`${bar.day}-${bar.date ?? 'current'}`} style={styles.cumulativeDay}>
                 <AppText
                   weight="extraBold"
                   color={today ? '#b97e06' : colors.muted}
@@ -462,7 +547,7 @@ function XpDetailModal({
             const today = index === rows.length - 1;
             return (
               <View
-                key={row.day}
+                key={`${row.day}-${row.date ?? 'current'}`}
                 style={[
                   styles.xpRow,
                   { borderBottomColor: colors.line },
@@ -473,11 +558,11 @@ function XpDetailModal({
                     Day {row.day}
                   </AppText>
                   <AppText weight="semiBold" color={colors.muted} style={styles.xpRowSub}>
-                    {today
-                      ? progress.todayDone
-                        ? 'Sesi hari ini sudah tuntas'
-                        : 'Sesi hari ini, masih berjalan'
-                      : 'Sesi tuntas'}
+                    {row.current
+                      ? 'Sesi berjalan, belum tuntas'
+                      : row.date
+                        ? `Sesi tuntas · ${row.date}`
+                        : 'Sesi tuntas'}
                   </AppText>
                 </View>
                 <AppText weight="extraBold" color={colors.primaryDark} style={styles.xpPlus}>
@@ -492,20 +577,21 @@ function XpDetailModal({
         </View>
 
         <AppText weight="semiBold" color={colors.muted} style={styles.xpNote}>
-          Dari Day 1 sampai Day {daysBefore} kamu mengumpulkan {formatXp(xpBefore)} XP ({daysBefore} sesi
-          tuntas × 100 XP). Day {progress.currentDay} sejauh ini sudah menambah {progress.xpToday} XP, jadi
-          total poinmu sekarang {formatXp(progress.xpTotal)} XP
-          {progress.todayDone
-            ? '.'
-            : ` — sisa ${100 - progress.xpToday} XP di sesi ini masih menunggumu.`}
+          {progress.completedDays} sesi tuntas menyumbang {formatXp(progress.completedDays * 100)} XP.
+          {progress.skippedDays.length > 0
+            ? ` ${progress.skippedDays.length} Day yang dilewati lewat tes tidak memberi XP.`
+            : ''}
+          {progress.todayDone || progress.programComplete
+            ? ` Total poinmu sekarang ${formatXp(progress.xpTotal)} XP.`
+            : ` Sesi Day ${progress.currentDay} sejauh ini mengumpulkan ${progress.sessionXp} XP, jadi total poinmu ${formatXp(progress.xpTotal)} XP — sisa ${100 - progress.sessionXp} XP di sesi ini masih menunggumu.`}
         </AppText>
 
-        {progress.todayDone ? (
+        {progress.todayDone || progress.programComplete ? (
           <PrimaryButton title="Paham, makasih!" colors={colors} onPress={onClose} />
         ) : (
           <>
             <PrimaryButton
-              title={`Lanjut Day ${progress.currentDay} · kumpulkan sisanya`}
+              title={progress.questionsDone > 0 ? `Lanjut Day ${progress.currentDay} · kumpulkan sisanya` : `Mulai Day ${progress.currentDay}`}
               colors={colors}
               onPress={onContinue}
             />

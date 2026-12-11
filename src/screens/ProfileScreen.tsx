@@ -17,13 +17,21 @@ export function ProfileScreen({
   resetProgress: () => void;
 }) {
   const info = (title: string, message: string) => Alert.alert(title, message);
+  const goalLabel =
+    progress.goal === 'sekolah'
+      ? 'Sekolah atau kuliah'
+      : progress.goal === 'kerja'
+        ? 'Kerja dan karier'
+        : progress.goal === 'perjalanan'
+          ? 'Perjalanan'
+          : 'Umum';
 
   return (
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.profileHead}>
         <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
           <AppText weight="extraBold" color="#fff" style={styles.avatarText}>
-            K
+            C
           </AppText>
         </View>
         <View style={{ flex: 1 }}>
@@ -50,14 +58,14 @@ export function ProfileScreen({
           </AppText>
         </View>
         <AppText weight="semiBold" color="rgba(255,255,255,0.92)" style={styles.premiumText}>
-          Latihan bicara bareng AI, tanpa iklan, dan semua unit kebuka. Coba gratis 7 hari dulu, yuk.
+          Fitur tambahan menyusul setelah pengguna cukup banyak, termasuk teman belajar AI. Jalur belajar utama tetap terbuka buat semua.
         </AppText>
         <PrimaryButton
-          title="Coba gratis 7 hari"
+          title="Lihat rencana Premium"
           colors={colors}
           variant="light"
           onPress={() =>
-            info('CAKSA Premium', 'Di aplikasi aslinya nanti, tombol ini membuka pembayaran toko aplikasi.')
+            info('CAKSA Premium', 'Premium belum dijual pada tahap ini. Fitur AI direncanakan hadir setelah pengguna cukup banyak.')
           }
           style={styles.premiumButton}
         />
@@ -69,7 +77,7 @@ export function ProfileScreen({
           colors={colors}
           icon="notifications-outline"
           title="Pengingat harian"
-          sub="Kami ingatkan jam 19.00 tiap hari"
+          sub={`Jam pilihanmu ${progress.studyTime ?? '19.00'} · pengingat terjadwal menyusul`}
           right={
             <Switch
               value={progress.reminder}
@@ -114,14 +122,14 @@ export function ProfileScreen({
           colors={colors}
           icon="download-outline"
           title="Unduh buat offline"
-          sub="Day 1–15 · tetap bisa belajar tanpa internet"
-          onPress={() => info('Mode offline', 'Paket unduhan offline menyusul setelah materi Day 1–15 lengkap.')}
+          sub="Materi tersimpan di HP · tetap bisa belajar tanpa internet"
+          onPress={() => info('Mode offline', 'Soal Day 1–30 dan progresmu tersimpan lokal di HP. Paket audio offline khusus menyusul.')}
         />
         <SettingRow
           colors={colors}
           icon="locate-outline"
           title="Program 30 hari"
-          sub="1 sesi per hari · 10–15 soal · 100 XP"
+          sub={`Tujuan ${goalLabel} · 1 sesi per hari · 100 XP`}
           onPress={() =>
             info('Program 30 hari', 'Targetnya tetap 100 XP per sesi. Soal mudah memberi poin kecil, soal sulit dan bicara memberi poin besar.')
           }
@@ -149,13 +157,13 @@ export function ProfileScreen({
       </Card>
 
       <PrimaryButton
-        title="Atur ulang data contoh"
+        title="Atur ulang progres dan sambutan"
         colors={colors}
         variant="ghost"
         onPress={() =>
           Alert.alert(
-            'Atur ulang data contoh?',
-            'Progres kembali ke contoh awal: Day 12, 35/100 XP, streak 12 hari.',
+            'Atur ulang progres?',
+            'Semua progres belajar, XP, streak, riwayat sesi, dan kartu kata dihapus. Kamu kembali ke layar sambutan dan bisa memilih titik mulai dari awal. Pilihan mode gelap, suara, dan pengingat tetap dipertahankan.',
             [
               { text: 'Batal', style: 'cancel' },
               { text: 'Atur ulang', style: 'destructive', onPress: resetProgress },

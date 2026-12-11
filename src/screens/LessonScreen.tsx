@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { DAY_TOPICS, exercisesForDay } from '../data';
+import { localDateKey } from '../progress';
 import type { Palette } from '../theme';
 import type { Exercise, ProgressState } from '../types';
 import { AppText, FlameIcon, Mascot, PrimaryButton, TierChip } from '../components/ui';
@@ -52,6 +53,8 @@ export function LessonScreen({
 }) {
   const [initialQuestionsDone] = useState(() => (repeat ? 0 : progress.questionsDone));
   const [initialXpToday] = useState(() => progress.xpToday);
+  const [initialSessionXp] = useState(() => progress.sessionXp);
+  const [initialDateKey] = useState(() => localDateKey());
   const [initialStreak] = useState(() => progress.streak);
   const exercises = useMemo(() => exercisesForDay(day), [day]);
   const initialQueue = useMemo(
@@ -82,10 +85,13 @@ export function LessonScreen({
       onExit({});
       return;
     }
+    const dateChanged = localDateKey() !== initialDateKey;
     onExit({
       questionsDone: Math.min(totalQuestions, initialQuestionsDone + completed.size),
-      xpToday: Math.min(100, initialXpToday + earned),
+      sessionXp: Math.min(100, initialSessionXp + earned),
+      xpToday: Math.min(100, (dateChanged ? 0 : initialXpToday) + earned),
       xpTotal: progress.xpTotal + earned,
+      lastActiveDate: localDateKey(),
     });
   };
 
@@ -136,7 +142,7 @@ export function LessonScreen({
     const accuracy = attempted.length
       ? Math.round((attempted.filter(Boolean).length / attempted.length) * 100)
       : 100;
-    const streakShown = repeat ? initialStreak : initialStreak + 1;
+    const streakShown = repeat ? progress.streak : progress.todayDone ? progress.streak : initialStreak + 1;
     return (
       <ScrollView contentContainerStyle={[styles.content, styles.doneContent]} showsVerticalScrollIndicator={false}>
         <View style={styles.confetti} pointerEvents="none">
@@ -161,14 +167,14 @@ export function LessonScreen({
         </AppText>
         <AppText weight="semiBold" color={colors.muted} style={styles.doneText}>
           {repeat
-            ? `Materi Day ${day} (${DAY_TOPICS[day - 1]}) barusan kamu ulang. Streak kamu aman. Ulangan nggak menambah XP, jadi hari ini tetap ${progress.xpToday}/100 XP — yang penting ilmunya makin nempel.`
-            : `Kamu menuntaskan Day ${day}: ${DAY_TOPICS[day - 1]} — dari soal mudah 5 XP sampai soal bicara 20 XP. Total hari ini 100/100 XP dan streak kamu naik jadi ${streakShown} hari.${day < 30 ? ` Besok kita lanjut ke Day ${day + 1}: ${DAY_TOPICS[day]}.` : ''}`}
+            ? `Materi Day ${day} (${DAY_TOPICS[day - 1]}) barusan kamu ulang. Ulangan nggak menambah XP dan tidak mengubah streak; XP hari ini tetap ${progress.xpToday}/100 — yang penting ilmunya makin nempel.`
+            : `Kamu menuntaskan Day ${day}: ${DAY_TOPICS[day - 1]} — dari soal mudah 5 XP sampai soal bicara 20 XP. Total sesi ini 100/100 XP dan streak kamu sekarang ${streakShown} hari.${day < 30 ? ` Besok kita lanjut ke Day ${day + 1}: ${DAY_TOPICS[day]}.` : ''}`}
         </AppText>
         <View style={styles.doneStats}>
           <DoneStat
             bg={colors.yellow}
             label={repeat ? 'XP hari ini' : 'XP sesi ini'}
-            value={repeat ? `${progress.xpToday}` : `+${earned}`}
+            value={repeat ? `${progress.xpToday}` : '100'}
             icon={<Ionicons name="flash" size={20} color="#d9930d" />}
             valueColor="#d9930d"
             labelColor="#7a5500"
@@ -326,7 +332,7 @@ function DoneStat({
   );
 }
 
-function ExerciseBody({
+export function ExerciseBody({
   exercise,
   colors,
   onAnswer,

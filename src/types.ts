@@ -37,14 +37,39 @@ export interface Flashcard {
   exampleId: string;
 }
 
+export type LearningGoal = 'sekolah' | 'kerja' | 'perjalanan' | 'umum';
+export type StudyTime = '07.00' | '12.00' | '19.00';
+export type SelfLevel = 'baru-mulai' | 'sedikit-sedikit' | 'sudah-lumayan';
+
+export interface SessionHistoryEntry {
+  day: number;
+  xp: number;
+  date: string;
+}
+
 export interface ProgressState {
+  version: 2;
+  onboardingComplete: boolean;
+  goal: LearningGoal | null;
+  studyTime: StudyTime | null;
+  selfLevel: SelfLevel | null;
+  placementScore: number | null;
+  startDay: number;
   currentDay: number;
   completedDays: number;
+  completedDayList: number[];
+  skippedDays: number[];
   questionsDone: number;
+  sessionXp: number;
   xpToday: number;
   xpTotal: number;
   streak: number;
   todayDone: boolean;
+  programComplete: boolean;
+  lastActiveDate: string | null;
+  lastCompletedDate: string | null;
+  streakResetNoticeDate: string | null;
+  sessionHistory: SessionHistoryEntry[];
   cardIndex: number;
   cardsDone: number;
   cardRatings: Record<string, string>;
