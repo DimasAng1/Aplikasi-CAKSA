@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "CAKSA",
+    "slug": "caksa",
+    "scheme": "caksa",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#f4faf6"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.caksa.app"
+    },
+    "android": {
+      "package": "com.caksa.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0d9272",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}

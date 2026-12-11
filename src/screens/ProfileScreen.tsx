@@ -1,0 +1,255 @@
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import type { Palette } from '../theme';
+import type { ProgressState } from '../types';
+import { AppText, Card, FlagUK, PrimaryButton, SectionTitle } from '../components/ui';
+
+export function ProfileScreen({
+  progress,
+  colors,
+  updateProgress,
+  resetProgress,
+}: {
+  progress: ProgressState;
+  colors: Palette;
+  updateProgress: (patch: Partial<ProgressState>) => void;
+  resetProgress: () => void;
+}) {
+  const info = (title: string, message: string) => Alert.alert(title, message);
+
+  return (
+    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.profileHead}>
+        <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
+          <AppText weight="extraBold" color="#fff" style={styles.avatarText}>
+            K
+          </AppText>
+        </View>
+        <View style={{ flex: 1 }}>
+          <AppText weight="extraBold" color={colors.ink} style={styles.name}>
+            Pengguna CAKSA
+          </AppText>
+          <AppText weight="semiBold" color={colors.muted} style={styles.joined}>
+            Gabung sejak Desember 2026
+          </AppText>
+          <View style={[styles.levelChip, { backgroundColor: colors.primarySoft }]}>
+            <FlagUK width={18} />
+            <AppText weight="extraBold" color={colors.primaryDark} style={styles.levelText}>
+              Inggris · Level A1
+            </AppText>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.premium}>
+        <View style={styles.premiumTitleRow}>
+          <Ionicons name="ribbon-outline" size={24} color="#fff" />
+          <AppText weight="extraBold" color="#fff" style={styles.premiumTitle}>
+            CAKSA Premium
+          </AppText>
+        </View>
+        <AppText weight="semiBold" color="rgba(255,255,255,0.92)" style={styles.premiumText}>
+          Latihan bicara bareng AI, tanpa iklan, dan semua unit kebuka. Coba gratis 7 hari dulu, yuk.
+        </AppText>
+        <PrimaryButton
+          title="Coba gratis 7 hari"
+          colors={colors}
+          variant="light"
+          onPress={() =>
+            info('CAKSA Premium', 'Di aplikasi aslinya nanti, tombol ini membuka pembayaran toko aplikasi.')
+          }
+          style={styles.premiumButton}
+        />
+      </View>
+
+      <SectionTitle title="Pengaturan" colors={colors} />
+      <Card colors={colors} style={styles.settingsCard}>
+        <SettingRow
+          colors={colors}
+          icon="notifications-outline"
+          title="Pengingat harian"
+          sub="Kami ingatkan jam 19.00 tiap hari"
+          right={
+            <Switch
+              value={progress.reminder}
+              onValueChange={(value) => updateProgress({ reminder: value })}
+              trackColor={{ false: colors.line, true: colors.primary }}
+              thumbColor="#fff"
+              accessibilityLabel="Pengingat harian"
+            />
+          }
+        />
+        <SettingRow
+          colors={colors}
+          icon="moon-outline"
+          title="Mode gelap"
+          sub="Lebih adem di mata pas malam"
+          right={
+            <Switch
+              value={progress.darkMode}
+              onValueChange={(value) => updateProgress({ darkMode: value })}
+              trackColor={{ false: colors.line, true: colors.primary }}
+              thumbColor="#fff"
+              accessibilityLabel="Mode gelap"
+            />
+          }
+        />
+        <SettingRow
+          colors={colors}
+          icon="volume-high-outline"
+          title="Efek suara"
+          sub="Bunyi seru pas jawabanmu benar atau salah"
+          right={
+            <Switch
+              value={progress.sound}
+              onValueChange={(value) => updateProgress({ sound: value })}
+              trackColor={{ false: colors.line, true: colors.primary }}
+              thumbColor="#fff"
+              accessibilityLabel="Efek suara"
+            />
+          }
+        />
+        <SettingRow
+          colors={colors}
+          icon="download-outline"
+          title="Unduh buat offline"
+          sub="Day 1–15 · tetap bisa belajar tanpa internet"
+          onPress={() => info('Mode offline', 'Paket unduhan offline menyusul setelah materi Day 1–15 lengkap.')}
+        />
+        <SettingRow
+          colors={colors}
+          icon="locate-outline"
+          title="Program 30 hari"
+          sub="1 sesi per hari · 10–15 soal · 100 XP"
+          onPress={() =>
+            info('Program 30 hari', 'Targetnya tetap 100 XP per sesi. Soal mudah memberi poin kecil, soal sulit dan bicara memberi poin besar.')
+          }
+          last
+        />
+      </Card>
+
+      <SectionTitle title="Akun" colors={colors} />
+      <Card colors={colors} style={styles.settingsCard}>
+        <SettingRow
+          colors={colors}
+          icon="person-outline"
+          title="Ubah profil"
+          sub="Nama, foto, dan bahasa yang kamu pelajari"
+          onPress={() => info('Profil', 'Akun dan ubah profil menyusul di milestone berikutnya.')}
+        />
+        <SettingRow
+          colors={colors}
+          icon="lock-closed-outline"
+          title="Privasi & data"
+          sub="Atur datamu, termasuk hapus akun"
+          onPress={() => info('Privasi & data', 'Pengaturan privasi dan hapus akun disiapkan sebelum rilis ke toko aplikasi.')}
+          last
+        />
+      </Card>
+
+      <PrimaryButton
+        title="Atur ulang data contoh"
+        colors={colors}
+        variant="ghost"
+        onPress={() =>
+          Alert.alert(
+            'Atur ulang data contoh?',
+            'Progres kembali ke contoh awal: Day 12, 35/100 XP, streak 12 hari.',
+            [
+              { text: 'Batal', style: 'cancel' },
+              { text: 'Atur ulang', style: 'destructive', onPress: resetProgress },
+            ],
+          )
+        }
+        style={styles.resetButton}
+      />
+      <AppText weight="semiBold" color={colors.muted} style={styles.version}>
+        CAKSA — Cakap Kuasai Bahasa · versi 0.1, masih prototipe ya
+      </AppText>
+    </ScrollView>
+  );
+}
+
+function SettingRow({
+  colors,
+  icon,
+  title,
+  sub,
+  right,
+  onPress,
+  last,
+}: {
+  colors: Palette;
+  icon: keyof typeof Ionicons.glyphMap;
+  title: string;
+  sub: string;
+  right?: React.ReactNode;
+  onPress?: () => void;
+  last?: boolean;
+}) {
+  const content = (
+    <View style={[styles.row, !last && { borderBottomWidth: 1, borderBottomColor: colors.line }]}>
+      <View style={[styles.rowIcon, { backgroundColor: colors.surface2 }]}>
+        <Ionicons name={icon} size={22} color={colors.primaryDark} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <AppText weight="extraBold" color={colors.ink} style={styles.rowTitle}>
+          {title}
+        </AppText>
+        <AppText weight="semiBold" color={colors.muted} style={styles.rowSub}>
+          {sub}
+        </AppText>
+      </View>
+      {right ?? <Ionicons name="chevron-forward" size={21} color={colors.muted} />}
+    </View>
+  );
+  if (!onPress) return content;
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress}>
+      {content}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 118 },
+  profileHead: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  avatar: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 30 },
+  name: { fontSize: 23 },
+  joined: { marginTop: 3, fontSize: 13.5 },
+  levelChip: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    marginTop: 10,
+  },
+  levelText: { fontSize: 12 },
+  premium: {
+    marginTop: 24,
+    borderRadius: 24,
+    padding: 20,
+    backgroundColor: '#6d4bd8',
+    shadowColor: '#4f46e5',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 1,
+    shadowRadius: 0,
+    elevation: 3,
+  },
+  premiumTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  premiumTitle: { fontSize: 19 },
+  premiumText: { marginTop: 9, fontSize: 14, lineHeight: 21 },
+  premiumButton: { marginTop: 16 },
+  settingsCard: { paddingTop: 4, paddingBottom: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingVertical: 14 },
+  rowIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { fontSize: 15 },
+  rowSub: { marginTop: 2, fontSize: 12.5, lineHeight: 17 },
+  resetButton: { marginTop: 24 },
+  version: { marginTop: 20, textAlign: 'center', fontSize: 12.5, lineHeight: 18 },
+});
