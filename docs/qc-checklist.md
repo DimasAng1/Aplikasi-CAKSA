@@ -124,10 +124,22 @@ diubah. **Belum ada** berarti memang belum dibangun.
       5 bug ketukan diperbaiki (jawaban terhitung dua kali, sakelar
       suara tidak berfungsi, mikrofon tidak memutar contoh, ketukan
       cepat soal memasangkan, ketukan ganda penilaian kartu).
-- [ ] Verifikasi di HP fisik: tampilan dan sentuhan lewat Expo Go
-      maupun build preview, ketepatan pengingat, ukuran unduhan
-      awal < 50 MB, dan Beranda tampil < 3 detik di HP kelas
-      menengah belum diukur di perangkat sungguhan.
+- [ ] Verifikasi di HP fisik: **sebagian sudah jalan** — 12 Desember
+      2026 Dimas menjalankan CAKSA di HP sungguhan lewat Expo Go;
+      halaman sambutan dibuat muat satu layar tanpa scroll dan tombol
+      konfirmasi tes singkat yang tertutup di bawah sudah diperbaiki,
+      lalu Dimas menyatakan halaman sambutan sudah bagus. Yang masih
+      belum terverifikasi di HP: sesi Day 1 sampai tuntas, suara
+      contoh, ketepatan pengingat, mode gelap di semua layar, build
+      preview, ukuran unduhan awal < 50 MB, dan Beranda tampil
+      < 3 detik di HP kelas menengah.
+- [ ] Uji tertutup Google Play: akun developer personal baru wajib
+      melewati closed testing minimal 12 penguji terdaftar
+      terus-menerus 14 hari sebelum boleh mengajukan rilis publik.
+      Daftar periksa rekrutmen dan urutannya ada di
+      `docs/uji-tertutup-google-play.md`; keputusan jenis akun
+      (pribadi/organisasi) dan daftar 15 calon penguji masih
+      menunggu Dimas.
 
 ## Perbaikan kecil pada Milestone 7
 
