@@ -142,16 +142,25 @@ export function CardsScreen({
         />
       </View>
 
+      {/* Kedua sisi kartu bertumpuk; sisi yang sedang tidak tampil harus
+          pointerEvents="none", kalau tidak lapisan belakang yang tak
+          terlihat menelan ketukan tombol speaker di sisi depan dan
+          kartunya malah berbalik tanpa suara. */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Balik kartu"
         onPress={() => setFlipped((value) => !value)}
         style={styles.flipWrap}>
         <Animated.View
+          testID="card-front"
+          pointerEvents={flipped ? 'none' : 'auto'}
           style={[
             styles.face,
             styles.front,
-            { transform: [{ perspective: 1000 }, { rotateY: frontRotate }] },
+            {
+              zIndex: flipped ? 0 : 1,
+              transform: [{ perspective: 1000 }, { rotateY: frontRotate }],
+            },
           ]}>
           <AppText weight="extraBold" color="rgba(255,255,255,0.82)" style={styles.tag}>
             {schedule ? 'Jatuh tempo hari ini' : 'Kartu baru'} · Bahasa Inggris
@@ -182,12 +191,15 @@ export function CardsScreen({
         </Animated.View>
 
         <Animated.View
+          testID="card-back"
+          pointerEvents={flipped ? 'auto' : 'none'}
           style={[
             styles.face,
             styles.back,
             {
               backgroundColor: colors.surface,
               borderColor: colors.line,
+              zIndex: flipped ? 1 : 0,
               transform: [{ perspective: 1000 }, { rotateY: backRotate }],
             },
           ]}>

@@ -364,12 +364,23 @@ describe('Kartu Kata', () => {
       'Dengarkan kata ',
       '',
     );
+    // Sisi belakang yang tak terlihat tidak boleh menelan ketukan:
+    // dulu lapisan itu menutupi tombol speaker, jadi kartu berbalik
+    // dan suara tidak keluar di HP sungguhan.
+    expect(screen.getByTestId('card-front').props.pointerEvents).toBe('auto');
+    expect(screen.getByTestId('card-back').props.pointerEvents).toBe('none');
+
     await user.press(screen.getByLabelText(`Dengarkan kata ${firstWord}`));
-    expect(Speech.speak).toHaveBeenCalledWith(firstWord, expect.anything());
+    expect(Speech.speak).toHaveBeenCalledWith(
+      firstWord,
+      expect.objectContaining({ language: 'en-US' }),
+    );
     expect(screen.queryByText(/Kamu ingat kata ini/)).toBeNull();
 
     await user.press(screen.getByLabelText('Balik kartu'));
     expect(await screen.findByText(/Kamu ingat kata ini/)).toBeTruthy();
+    expect(screen.getByTestId('card-front').props.pointerEvents).toBe('none');
+    expect(screen.getByTestId('card-back').props.pointerEvents).toBe('auto');
     await user.press(screen.getByLabelText(/Bagus, ulangan berikutnya/));
 
     const nextWord = await screen.findByLabelText(/Dengarkan kata/);
