@@ -114,7 +114,6 @@ export function HomeScreen({
             EN
           </AppText>
         </Pressable>
-        <View style={styles.pillRow}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${progress.streak} hari streak`}
@@ -128,7 +127,9 @@ export function HomeScreen({
                   : progress.streak > 0
                     ? `Streak kamu sudah ${progress.streak} hari, keren! Selesaikan sesi Day ${progress.currentDay} hari ini biar apinya bertambah.`
                     : `Streak kamu masih 0 hari. Selesaikan sesi Day ${progress.currentDay} hari ini buat menyalakan api pertamamu.`) +
-                `\n\nRekor streak terpanjangmu: ${Math.max(progress.longestStreak ?? 0, progress.streak)} hari.\n\nKalender minggu ini:\n${weekLines}`,
+                `\n\nRekor streak terpanjangmu: ${Math.max(progress.longestStreak ?? 0, progress.streak)} hari.` +
+                `\n\nHari beku minggu ini: ${freezeLeft > 0 ? 'masih ada 1. Kalau satu hari terlewat tanpa sesi tuntas, hari beku terpakai otomatis dan streak kamu tetap aman. Jatahnya segar kembali tiap Senin.' : 'sudah terpakai, jadi streak kamu dijaga dengan menuntaskan sesi hari ini. Jatah baru datang hari Senin.'}` +
+                `\n\nKalender minggu ini:\n${weekLines}`,
             )
           }
           style={[
@@ -147,34 +148,6 @@ export function HomeScreen({
                 : 'hari · mulai hari ini'}
           </AppText>
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Hari beku tersisa ${freezeLeft} minggu ini`}
-          onPress={() =>
-            Alert.alert(
-              'Hari beku mingguan',
-              freezeLeft > 0
-                ? 'Kamu punya 1 hari beku minggu ini. Kalau satu hari terlewat tanpa sesi tuntas, hari beku terpakai otomatis dan streak kamu tetap aman. Jatahnya segar kembali tiap Senin.'
-                : 'Jatah hari beku minggu ini sudah terpakai, jadi streak kamu dijaga dengan menuntaskan sesi hari ini. Jatah baru datang hari Senin.',
-            )
-          }
-          style={[
-            styles.freezePill,
-            { backgroundColor: colors.surface, borderColor: colors.line },
-          ]}>
-          <Ionicons
-            name="snow-outline"
-            size={19}
-            color={freezeLeft > 0 ? '#0b84a0' : colors.muted}
-          />
-          <AppText
-            weight="extraBold"
-            color={freezeLeft > 0 ? '#0b84a0' : colors.muted}
-            style={styles.freezeText}>
-            {freezeLeft} beku
-          </AppText>
-        </Pressable>
-        </View>
       </View>
 
       <View style={styles.greet}>
@@ -475,21 +448,8 @@ const styles = StyleSheet.create({
     shadowRadius: 0,
     elevation: 2,
   },
-  flameNumber: { fontSize: 17 },
-  flameLabel: { fontSize: 12.5 },
-  pillRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1, justifyContent: 'flex-end' },
-  freezePill: {
-    minHeight: 44,
-    flexShrink: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    borderWidth: 2,
-    borderRadius: 999,
-    paddingHorizontal: 11,
-    paddingVertical: 8,
-  },
-  freezeText: { fontSize: 12.5 },
+  flameNumber: { fontSize: 17, flexShrink: 0 },
+  flameLabel: { fontSize: 12.5, flexShrink: 1 },
   greet: { marginTop: 14, marginBottom: 16 },
   greetTitle: { fontSize: 25, letterSpacing: -0.3 },
   greetSub: { marginTop: 4, fontSize: 14.5, lineHeight: 21 },

@@ -137,18 +137,24 @@ describe('navigasi bawah dan Beranda', () => {
     expect(await screen.findByText('Mulai Day 1')).toBeTruthy();
   });
 
-  it('chip bendera, streak, dan hari beku memberi penjelasan', async () => {
+  it('chip bendera dan streak memberi penjelasan, chip hari beku tidak ada di baris atas', async () => {
     await renderApp(onboarded());
     await screen.findByText('Mulai Day 1');
 
     await user.press(screen.getByLabelText('Bahasa Inggris aktif'));
     expect(alertSpy).toHaveBeenLastCalledWith('Bahasa belajar', expect.any(String));
 
+    // Chip hari beku sudah dihapus dari baris atas Beranda.
+    expect(screen.queryByLabelText(/Hari beku tersisa/)).toBeNull();
+    expect(screen.queryByText(/beku$/)).toBeNull();
+
+    // Info sisa hari beku tetap bisa dilihat dari rincian streak.
     await user.press(screen.getByLabelText('0 hari streak'));
     expect(alertSpy).toHaveBeenLastCalledWith('Streak kamu', expect.stringContaining('Rekor streak'));
-
-    await user.press(screen.getByLabelText(/Hari beku tersisa/));
-    expect(alertSpy).toHaveBeenLastCalledWith('Hari beku mingguan', expect.any(String));
+    expect(alertSpy).toHaveBeenLastCalledWith(
+      'Streak kamu',
+      expect.stringContaining('Hari beku minggu ini: masih ada 1'),
+    );
   });
 
   it('kartu perjalanan, kartu ulangan jatuh tempo, dan tombol Yuk misi berpindah layar', async () => {

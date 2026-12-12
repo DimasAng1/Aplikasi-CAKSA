@@ -56,7 +56,7 @@ Day sebelum titik mulai ditandai **dilewati lewat tes**, bukan sesi tuntas. Day 
 - Pengguna baru mulai dengan streak 0, XP hari ini 0, dan sesi pada Day titik mulai.
 - Menuntaskan sesi Day pada suatu tanggal menyalakan atau menambah streak.
 - Pada tanggal berikutnya, Day sesudahnya terbuka, XP harian mulai 0, dan streak kemarin tetap tampil sebagai streak yang perlu dilanjutkan hari itu.
-- Bila satu tanggal penuh lewat tanpa sesi tuntas, jatah **hari beku** minggu kalender itu terpakai otomatis dan streak tetap jalan. Jatahnya 1 hari beku per minggu (Senin–Minggu), segar kembali tiap Senin, sesuai PRD. Beranda menampilkan pesan saat hari beku terpakai dan sisa jatah minggu ini di dekat chip streak (ikon salju).
+- Bila satu tanggal penuh lewat tanpa sesi tuntas, jatah **hari beku** minggu kalender itu terpakai otomatis dan streak tetap jalan. Jatahnya 1 hari beku per minggu (Senin–Minggu), segar kembali tiap Senin, sesuai PRD. Beranda menampilkan pesan saat hari beku terpakai, dan sisa jatah minggu ini bisa dilihat dari rincian streak (ketuk chip streak di baris atas).
 - Bila jatah hari beku minggu itu sudah habis dan masih ada tanggal terlewat berikutnya, streak kembali 0. Aplikasi menampilkan pesan penyemangat, bukan pesan menyalahkan.
 - Hari beku menjaga streak, bukan menambahnya. Sesi tuntas sesudah hari beku menambah streak seperti biasa.
 - Hari beku hanya melindungi streak yang sudah menyala; pengguna yang belum pernah menuntaskan sesi tidak menghabiskan jatahnya.

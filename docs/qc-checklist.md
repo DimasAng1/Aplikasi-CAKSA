@@ -184,7 +184,7 @@ yang disetujui. Yang diperbaiki:
   mengecil otomatis bila panjang; baris jam pengingat di Profil
   membungkus rapi; kotak statistik dan lencana pencapaian tidak
   meluber.
-- Target ketuk: chip streak, chip hari beku, tombol bendera, tombol
+- Target ketuk: chip streak, tombol bendera, tombol
   kembali onboarding, tombol keluar pelajaran, chip jam pengingat,
   dan tombol Yuk misi kini minimal sekitar 44px. Umpan balik ketuk
   ditambah di navigasi bawah dan baris pengaturan Profil. Navigasi

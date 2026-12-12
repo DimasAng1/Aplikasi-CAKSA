@@ -60,7 +60,7 @@ Coba jalani alur ini, lalu kabari bagian yang terasa janggal:
 
 - **Layar sambutan dan tes penempatan:** teksnya enak dibaca?
   Tombol pilihannya gampang diketuk? Hasil titik mulainya masuk akal?
-- **Beranda:** chip streak dan hari beku di atas terbaca jelas?
+- **Beranda:** chip streak di atas terbaca jelas dan tidak terpotong?
   Kartu target 100 XP rapi? Tombol mulai sesi gampang ditemukan?
 - **Sesi pelajaran:** soal pilihan ganda, mendengar, menyusun kata,
   memasangkan kata, dan bicara. Ada teks yang terpotong, tombol yang

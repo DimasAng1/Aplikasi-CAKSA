@@ -71,7 +71,7 @@ yang benar, bukan bunyinya keluar.
 
 ### Beranda — lolos
 
-- Chip bendera EN, chip streak, dan chip hari beku membuka penjelasan.
+- Chip bendera EN dan chip streak membuka penjelasan; sisa hari beku tampil di rincian streak (chip hari beku di baris atas sudah dihapus sesuai prototype).
 - Tombol sesi: "Mulai Day N", "Lanjut belajar", "Intip Day berikutnya
   di perjalanan" sesudah sesi tuntas, dan "Ulang Day 30" sesudah
   program selesai.
