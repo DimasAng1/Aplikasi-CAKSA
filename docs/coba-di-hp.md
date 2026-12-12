@@ -54,6 +54,34 @@ aplikasi gratis buat menjalankan aplikasi yang sedang dibangun.
    mulai Day 1. Progres tersimpan di HP itu sendiri, jadi menutup
    dan membuka aplikasi tidak menghapus streak atau XP.
 
+## Cek ulang perbaikan 12 Desember 2026 (sekitar 5 menit)
+
+Dua perbaikan suara sudah ter-push dan menunggu dengar ulang di HP.
+Cukup satu kali ambil kode terbaru, lalu cek tiga hal ini berurutan:
+
+1. Di komputer: `git pull`, lalu jalankan ulang `npx expo start`
+   dan buka lagi aplikasinya di HP.
+2. **Speaker Kartu Kata:** buka Kartu Kata, ketuk tombol speaker di
+   sisi depan kartu. Lulus kalau suara kata bahasa Inggrisnya keluar
+   **dan kartunya tidak ikut berbalik**. Ketuk badan kartu untuk
+   membaliknya seperti biasa.
+3. **Aksen pelafalan:** dengarkan kata yang sama di Kartu Kata, lalu
+   satu contoh suara di sesi pelajaran. Lulus kalau bunyinya aksen
+   bahasa Inggris (bukan dibaca dengan aksen Indonesia) dan temponya
+   sedikit lebih pelan. Kalau masih beraksen Indonesia, buka Profil —
+   di sana ada panduan memasang data suara bahasa Inggris di HP;
+   itu tanda HP-nya belum punya suara Inggris, bukan aplikasinya
+   yang salah pilih.
+4. **Pengingat (opsional, buktinya besok):** di Profil, nyalakan
+   Pengingat harian dan pilih jam **19.00**. Pengingat berikutnya
+   dijadwalkan besok sekitar jam 19.00 (di Android bisa bergeser
+   sedikit karena hemat baterai). Tidak perlu ditunggu malam ini.
+
+Laporan baliknya cukup satu baris, misalnya: "speaker oke, aksen
+oke" — atau sebutkan yang masih janggal beserta layarnya. Sesudah
+dua-duanya oke, bagian suara ini bisa ditutup dan kita lanjut ke
+tahap berikutnya.
+
 ## Yang perlu diperhatikan dan dilaporkan balik
 
 Coba jalani alur ini, lalu kabari bagian yang terasa janggal:
