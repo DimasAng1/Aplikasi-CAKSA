@@ -373,7 +373,7 @@ describe('Kartu Kata', () => {
     await user.press(screen.getByLabelText(`Dengarkan kata ${firstWord}`));
     expect(Speech.speak).toHaveBeenCalledWith(
       firstWord,
-      expect.objectContaining({ language: 'en-US' }),
+      expect.objectContaining({ language: 'en-us', voice: 'en-us-voice' }),
     );
     expect(screen.queryByText(/Kamu ingat kata ini/)).toBeNull();
 

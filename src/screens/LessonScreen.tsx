@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Speech from 'expo-speech';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -15,6 +14,7 @@ import type { Palette } from '../theme';
 import type { Exercise, ProgressState } from '../types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, FlameIcon, Mascot, PrimaryButton, TierChip } from '../components/ui';
+import { speakEnglish } from '../voice';
 
 interface Feedback {
   ok: boolean;
@@ -23,8 +23,9 @@ interface Feedback {
 }
 
 function speak(text: string, slow = false) {
-  Speech.stop();
-  Speech.speak(text, { language: 'en-US', rate: slow ? 0.55 : 0.92 });
+  // Lewat pembantu suara bersama: memilih voice bahasa Inggris yang
+  // benar-benar terpasang di HP, bukan suara Bahasa Indonesia.
+  void speakEnglish(text, { slow });
 }
 
 function normalize(text: string) {

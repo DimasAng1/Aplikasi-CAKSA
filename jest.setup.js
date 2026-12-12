@@ -30,6 +30,13 @@ jest.mock('@expo/vector-icons', () => {
 jest.mock('expo-speech', () => ({
   speak: jest.fn(),
   stop: jest.fn(),
+  // Tiruan daftar suara HP: ada suara Indonesia dan Inggris,
+  // pembantu suara harus memilih yang Inggris.
+  getAvailableVoicesAsync: jest.fn(async () => [
+    { identifier: 'id-id-voice', name: 'id-id-voice', quality: 'Enhanced', language: 'id-ID' },
+    { identifier: 'en-gb-voice', name: 'en-gb-voice', quality: 'Enhanced', language: 'en-GB' },
+    { identifier: 'en-us-voice', name: 'en-us-voice', quality: 'Default', language: 'en-US' },
+  ]),
 }));
 
 jest.mock('expo-notifications', () => ({

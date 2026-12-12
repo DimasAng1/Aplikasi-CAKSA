@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Speech from 'expo-speech';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { FLASHCARDS } from '../data';
@@ -17,6 +16,7 @@ import {
 import type { Palette } from '../theme';
 import type { CardRating, ProgressState } from '../types';
 import { AppText, Mascot } from '../components/ui';
+import { speakEnglish } from '../voice';
 
 const ratings: { label: CardRating; bg: string; fg: string }[] = [
   { label: 'Ulang', bg: '#e85a3c', fg: '#ffffff' },
@@ -176,8 +176,7 @@ export function CardsScreen({
             accessibilityLabel={`Dengarkan kata ${card.word}`}
             onPress={(event) => {
               event.stopPropagation();
-              Speech.stop();
-              Speech.speak(card.word, { language: 'en-US', rate: 0.9 });
+              void speakEnglish(card.word);
             }}
             style={styles.speaker}>
             <Ionicons name="volume-high" size={30} color="#fff" />

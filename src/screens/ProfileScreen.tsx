@@ -6,6 +6,7 @@ import { dayPlan } from '../data';
 import type { Palette } from '../theme';
 import type { ProgressState, StudyTime } from '../types';
 import { AppText, Card, FlagUK, PrimaryButton, SectionTitle } from '../components/ui';
+import { ensureEnglishVoice } from '../voice';
 
 export function ProfileScreen({
   progress,
@@ -20,6 +21,21 @@ export function ProfileScreen({
 }) {
   const info = (title: string, message: string) => Alert.alert(title, message);
   const [permissionGranted, setPermissionGranted] = useState<boolean | null>(null);
+  const [englishVoiceMissing, setEnglishVoiceMissing] = useState(false);
+
+  // Cek suara bahasa Inggris di HP tiap Profil dibuka, siapa tahu
+  // pengguna baru memasang data suaranya lewat pengaturan HP.
+  useEffect(() => {
+    let active = true;
+    ensureEnglishVoice(true)
+      .then((choice) => {
+        if (active) setEnglishVoiceMissing(choice === null);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -223,6 +239,15 @@ export function ProfileScreen({
             />
           }
         />
+        {englishVoiceMissing ? (
+          <SettingRow
+            colors={colors}
+            icon="language-outline"
+            title="Suara bahasa Inggris belum terpasang"
+            right={<View />}
+            sub="Biar pelafalannya pas, buka Pengaturan HP → Bahasa & masukan → Keluaran teks-ke-ucapan, lalu pasang data suara bahasa Inggris (English). Nama menunya bisa sedikit berbeda tiap merek HP. Selama belum terpasang, CAKSA tetap berusaha berbunyi dengan suara yang ada."
+          />
+        ) : null}
         <SettingRow
           colors={colors}
           icon="download-outline"
