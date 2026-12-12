@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { DAY_TOPICS, PLACEMENT_QUESTIONS, dayPlan, placementStartDay } from '../data';
 import type { OnboardingChoices } from '../progress';
 import type { Palette } from '../theme';
@@ -23,10 +23,10 @@ const GOALS: {
   sub: string;
   icon: keyof typeof Ionicons.glyphMap;
 }[] = [
-  { value: 'sekolah', title: 'Sekolah atau kuliah', sub: 'Buat pelajaran dan tugas terasa lebih ringan', icon: 'school-outline' },
-  { value: 'kerja', title: 'Kerja dan karier', sub: 'Buat obrolan, pesan, dan peluang baru', icon: 'briefcase-outline' },
-  { value: 'perjalanan', title: 'Perjalanan', sub: 'Buat bertanya arah dan ngobrol saat bepergian', icon: 'airplane-outline' },
-  { value: 'umum', title: 'Umum', sub: 'Buat nonton, membaca, dan ngobrol sehari-hari', icon: 'chatbubbles-outline' },
+  { value: 'sekolah', title: 'Sekolah atau kuliah', sub: 'Pelajaran dan tugas terasa ringan', icon: 'school-outline' },
+  { value: 'kerja', title: 'Kerja dan karier', sub: 'Obrolan, pesan, dan peluang baru', icon: 'briefcase-outline' },
+  { value: 'perjalanan', title: 'Perjalanan', sub: 'Bertanya arah saat bepergian', icon: 'airplane-outline' },
+  { value: 'umum', title: 'Umum', sub: 'Nonton, membaca, ngobrol harian', icon: 'chatbubbles-outline' },
 ];
 
 const TIMES: {
@@ -35,9 +35,9 @@ const TIMES: {
   sub: string;
   icon: keyof typeof Ionicons.glyphMap;
 }[] = [
-  { value: '07.00', title: 'Pagi', sub: 'Sebelum berangkat · sekitar jam 07.00', icon: 'sunny-outline' },
-  { value: '12.00', title: 'Siang', sub: 'Pas istirahat · sekitar jam 12.00', icon: 'partly-sunny-outline' },
-  { value: '19.00', title: 'Malam', sub: 'Sebelum santai · sekitar jam 19.00', icon: 'moon-outline' },
+  { value: '07.00', title: 'Pagi', sub: 'Sebelum berangkat · jam 07.00', icon: 'sunny-outline' },
+  { value: '12.00', title: 'Siang', sub: 'Pas istirahat · jam 12.00', icon: 'partly-sunny-outline' },
+  { value: '19.00', title: 'Malam', sub: 'Sebelum santai · jam 19.00', icon: 'moon-outline' },
 ];
 
 const LEVELS: {
@@ -46,7 +46,7 @@ const LEVELS: {
   sub: string;
   icon: keyof typeof Ionicons.glyphMap;
 }[] = [
-  { value: 'baru-mulai', title: 'Baru mulai', sub: 'Belum bisa sama sekali — mulai dari nol aja', icon: 'flag-outline' },
+  { value: 'baru-mulai', title: 'Baru mulai', sub: 'Belum bisa sama sekali, dari nol aja', icon: 'flag-outline' },
   { value: 'sedikit-sedikit', title: 'Sedikit-sedikit', sub: 'Sudah tahu kata dan sapaan dasar', icon: 'chatbubble-outline' },
   { value: 'sudah-lumayan', title: 'Sudah lumayan', sub: 'Sudah bisa ngobrol sederhana', icon: 'rocket-outline' },
 ];
@@ -75,6 +75,13 @@ export function OnboardingScreen({
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [feedback, setFeedback] = useState<{ ok: boolean; explain: string } | null>(null);
+
+  // Semua halaman sambutan sengaja satu layar penuh tanpa scroll: isi
+  // ringkas di atas, tombol lanjut menempel di bawah dan langsung
+  // kelihatan. Di layar yang pendek, jarak dan ukuran dirampingkan
+  // supaya tetap muat tanpa pengguna harus menggeser halaman.
+  const { height } = useWindowDimensions();
+  const compact = height < 740;
 
   const score = answers.filter(Boolean).length;
   const startDay = placementStartDay(score);
@@ -107,7 +114,7 @@ export function OnboardingScreen({
   };
 
   const header = (
-    <View style={styles.topRow}>
+    <View style={[styles.topRow, compact && styles.topRowCompact]}>
       {step === 'guide' || step === 'goal' || step === 'time' || step === 'level' ? (
         <Pressable
           accessibilityRole="button"
@@ -131,25 +138,27 @@ export function OnboardingScreen({
     </View>
   );
 
+  const titleStyle = [styles.title, compact && styles.titleCompact];
+  const subStyle = [styles.sub, compact && styles.subCompact];
+
   if (step === 'placement' && currentQuestion) {
     const exercise = currentQuestion.exercise;
     return (
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.screen}>
         {header}
         <View style={styles.placementHead}>
           <View style={{ flex: 1 }}>
             <AppText weight="extraBold" color={colors.primaryDark} style={styles.eyebrow}>
               Tes penempatan
             </AppText>
-            <AppText weight="extraBold" color={colors.ink} style={styles.title}>
+            <AppText weight="extraBold" color={colors.ink} style={styles.placementTitle}>
               Santai aja, ini bukan ujian
             </AppText>
-            <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
-              Soal {questionIndex + 1} dari {PLACEMENT_QUESTIONS.length}. Tes ini tanpa XP dan tanpa
-              streak; hasilnya cuma membantu menentukan Day mulai yang pas.
+            <AppText weight="semiBold" color={colors.muted} style={styles.placementSub}>
+              Soal {questionIndex + 1} dari {PLACEMENT_QUESTIONS.length} · tanpa XP, tanpa streak.
             </AppText>
           </View>
-          <Mascot size={72} />
+          <Mascot size={compact ? 48 : 60} />
         </View>
         <View style={[styles.questionTrack, { backgroundColor: colors.surface2 }]}>
           <View
@@ -187,7 +196,7 @@ export function OnboardingScreen({
             <AppText weight="extraBold" color={colors.ink} style={styles.feedbackTitle}>
               {feedback.ok ? 'Tepat banget!' : 'Belum pas, nggak apa-apa'}
             </AppText>
-            <AppText weight="semiBold" color={colors.ink} style={styles.feedbackText}>
+            <AppText weight="semiBold" color={colors.ink} style={styles.feedbackText} numberOfLines={3}>
               {feedback.explain}
             </AppText>
             <PrimaryButton
@@ -205,29 +214,29 @@ export function OnboardingScreen({
           <Pressable
             accessibilityRole="button"
             onPress={() => finish(1, null)}
-            style={styles.textButton}>
+            style={[styles.textButton, styles.fixedButton]}>
             <AppText weight="extraBold" color={colors.primaryDark} style={styles.textButtonText}>
               Lewati tes, mulai Day 1 saja
             </AppText>
           </Pressable>
         )}
-      </ScrollView>
+      </View>
     );
   }
 
   if (step === 'result') {
     const plan = dayPlan(startDay);
     return (
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.screen}>
         {header}
         <View style={styles.resultHero}>
-          <Mascot size={132} />
+          <Mascot size={compact ? 84 : 104} />
           <AppText weight="extraBold" color={colors.ink} style={styles.resultTitle}>
             Titik mulai kamu Day {startDay}
           </AppText>
           <AppText weight="semiBold" color={colors.muted} style={styles.resultText}>
-            Kamu menjawab tepat {score} dari {PLACEMENT_QUESTIONS.length} soal. Hasil ini bukan label,
-            cuma penunjuk jalan supaya materinya terasa pas: tidak terlalu gampang, tidak bikin kewalahan.
+            Kamu menjawab tepat {score} dari {PLACEMENT_QUESTIONS.length} soal. Ini bukan label,
+            cuma penunjuk titik mulai yang pas.
           </AppText>
         </View>
         <Card colors={colors} style={styles.resultCard}>
@@ -237,10 +246,10 @@ export function OnboardingScreen({
           <AppText weight="extraBold" color={colors.ink} style={styles.resultTopic}>
             Day {startDay} · {DAY_TOPICS[startDay - 1]}
           </AppText>
-          <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
+          <AppText weight="semiBold" color={colors.muted} style={styles.resultCardSub}>
             {startDay === 1
-              ? 'Kita bangun fondasinya pelan-pelan dari sapaan pertama. Satu sesi singkat hari ini sudah cukup buat menyalakan streak.'
-              : `Day 1–${startDay - 1} kami tandai sebagai Day yang dilewati lewat tes. Day itu tetap bisa kamu mainkan sebagai ulangan, tanpa XP harian dan tanpa mengubah streak.`}
+              ? 'Kita bangun fondasinya pelan-pelan dari sapaan pertama.'
+              : `Day 1–${startDay - 1} ditandai dilewati lewat tes, tetap bisa dimainkan sebagai ulangan.`}
           </AppText>
           <View style={styles.resultStats}>
             <ResultStat colors={colors} value="0" label="Streak awal" />
@@ -252,7 +261,7 @@ export function OnboardingScreen({
           title={`Mulai dari Day ${startDay}`}
           colors={colors}
           onPress={() => finish(startDay, score)}
-          style={styles.mainButton}
+          style={styles.fixedButton}
         />
         {startDay > 1 ? (
           <Pressable
@@ -264,22 +273,19 @@ export function OnboardingScreen({
             </AppText>
           </Pressable>
         ) : null}
-      </ScrollView>
+      </View>
     );
   }
 
-  // Halaman sambutan dan penjelasan tombol tengah sengaja satu layar penuh
-  // tanpa scroll, seperti halaman per langkah berikutnya: isi ringkas di
-  // atas, tombol lanjut selalu menempel di bawah dan langsung kelihatan.
   if (step === 'welcome' || step === 'guide') {
     return (
-      <View style={styles.fixedContent}>
+      <View style={styles.screen}>
         {header}
 
         {step === 'welcome' ? (
           <>
             <View style={styles.mascotRow}>
-              <Mascot size={104} />
+              <Mascot size={compact ? 84 : 104} />
               <View style={[styles.bubble, { backgroundColor: colors.surface, borderColor: colors.line }]}>
                 <AppText weight="semiBold" color={colors.ink} style={styles.bubbleText}>
                   Hai! Kenalin, aku <AppText weight="extraBold" color={colors.primaryDark}>CAKSA</AppText> —{' '}
@@ -288,7 +294,7 @@ export function OnboardingScreen({
                 </AppText>
               </View>
             </View>
-            <AppText weight="extraBold" color={colors.ink} style={styles.welcomeTitle}>
+            <AppText weight="extraBold" color={colors.ink} style={[styles.welcomeTitle, compact && styles.welcomeTitleCompact]}>
               Jadi cakap, kuasai bahasa baru.
             </AppText>
             <AppText weight="semiBold" color={colors.muted} style={styles.welcomeSub}>
@@ -309,14 +315,14 @@ export function OnboardingScreen({
           </>
         ) : (
           <>
-            <AppText weight="extraBold" color={colors.ink} style={styles.title}>
+            <AppText weight="extraBold" color={colors.ink} style={titleStyle}>
               Tombol tengah itu perjalanan 30 harimu.
             </AppText>
-            <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
-              Ikon kalender berkilau di tengah menu bawah membuka peta Day 1–30. Tombol itu sengaja tanpa
-              label teks; lencana Day menunjukkan posisi belajarmu.
+            <AppText weight="semiBold" color={colors.muted} style={subStyle}>
+              Ikon kalender berkilau di tengah menu bawah membuka peta Day 1–30. Lencana Day menunjukkan
+              posisi belajarmu.
             </AppText>
-            <Card colors={colors} style={styles.centerGuide}>
+            <Card colors={colors} style={[styles.centerGuide, compact && styles.centerGuideCompact]}>
               <View style={styles.miniNav}>
                 <MiniNavIcon colors={colors} icon="home-outline" />
                 <MiniNavIcon colors={colors} icon="copy-outline" />
@@ -332,14 +338,14 @@ export function OnboardingScreen({
                 <MiniNavIcon colors={colors} icon="person-outline" />
               </View>
             </Card>
-            <Card colors={colors} style={styles.guideNotes}>
+            <Card colors={colors} style={[styles.guideNotes, compact && styles.guideNotesCompact]}>
               <GuideNote
                 colors={colors}
-                text="Tiap hari ada 10–15 soal yang pelan-pelan makin menantang, dari sapaan sederhana sampai berani ngobrol."
+                text="Tiap hari 10–15 soal yang pelan-pelan makin menantang, sampai berani ngobrol."
               />
               <GuideNote
                 colors={colors}
-                text="Salah jawab tidak mengurangi XP. Soalnya muncul kembali di akhir sesi sampai kamu bisa."
+                text="Salah jawab tidak mengurangi XP. Soalnya muncul kembali di akhir sesi."
               />
               <GuideNote
                 colors={colors}
@@ -359,17 +365,16 @@ export function OnboardingScreen({
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <View style={styles.screen}>
       {header}
 
       {step === 'goal' ? (
         <>
-          <AppText weight="extraBold" color={colors.ink} style={styles.title}>
+          <AppText weight="extraBold" color={colors.ink} style={titleStyle}>
             Belajar Inggris buat apa?
           </AppText>
-          <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
-            Pilihan ini membantu kami memahami tujuanmu. Jalur 30 harinya tetap sama dan bisa kamu jalani
-            dengan santai.
+          <AppText weight="semiBold" color={colors.muted} style={subStyle}>
+            Biar kami tahu tujuanmu. Jalur 30 harinya tetap sama.
           </AppText>
           <View style={styles.optionList}>
             {GOALS.map((item) => (
@@ -384,27 +389,25 @@ export function OnboardingScreen({
               />
             ))}
           </View>
-          <PrimaryButton title="Lanjut" colors={colors} onPress={() => setStep('time')} style={styles.mainButton} />
+          <PrimaryButton title="Lanjut" colors={colors} onPress={() => setStep('time')} style={styles.fixedButton} />
         </>
       ) : null}
 
       {step === 'time' ? (
         <>
           <View style={styles.mascotRowSmall}>
-            <Mascot size={84} />
-            <View style={[styles.bubble, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            <Mascot size={compact ? 48 : 60} />
+            <View style={[styles.bubble, styles.bubbleSmall, { backgroundColor: colors.surface, borderColor: colors.line }]}>
               <AppText weight="semiBold" color={colors.ink} style={styles.bubbleText}>
-                Satu sesi per hari, 10–15 soal. Soal mudah dapat 5 XP, soal bicara dapat 20 XP — totalnya
-                selalu 100 XP.
+                Satu sesi per hari, 10–15 soal. Totalnya selalu 100 XP.
               </AppText>
             </View>
           </View>
-          <AppText weight="extraBold" color={colors.ink} style={styles.title}>
+          <AppText weight="extraBold" color={colors.ink} style={titleStyle}>
             Kapan enaknya belajar?
           </AppText>
-          <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
-            Target hariannya tetap 100 XP buat semua, jadi tidak ada pilihan menit yang membingungkan.
-            Jam pilihanmu jadi jam pengingat belajar harian, dan bisa diubah kapan pun dari Profil.
+          <AppText weight="semiBold" color={colors.muted} style={subStyle}>
+            Jam ini jadi pengingat belajar. Bisa diubah dari Profil.
           </AppText>
           <View style={styles.optionList}>
             {TIMES.map((item) => (
@@ -419,18 +422,17 @@ export function OnboardingScreen({
               />
             ))}
           </View>
-          <PrimaryButton title="Lanjut" colors={colors} onPress={() => setStep('level')} style={styles.mainButton} />
+          <PrimaryButton title="Lanjut" colors={colors} onPress={() => setStep('level')} style={styles.fixedButton} />
         </>
       ) : null}
 
       {step === 'level' ? (
         <>
-          <AppText weight="extraBold" color={colors.ink} style={styles.title}>
+          <AppText weight="extraBold" color={colors.ink} style={titleStyle}>
             Bahasa Inggrismu sekarang sampai mana?
           </AppText>
-          <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
-            Biar jalur 30 harimu mulai dari titik yang pas. Kamu bisa coba tes singkat 10 soal, atau
-            langsung mulai Day 1 tanpa tes.
+          <AppText weight="semiBold" color={colors.muted} style={subStyle}>
+            Coba tes singkat 10 soal, atau langsung mulai Day 1.
           </AppText>
           <View style={styles.optionList}>
             {LEVELS.map((item) => (
@@ -445,19 +447,17 @@ export function OnboardingScreen({
               />
             ))}
           </View>
-          <Card colors={colors} style={styles.testNote}>
-            <Ionicons name="sparkles-outline" size={24} color={colors.primaryDark} />
+          <View style={[styles.testNote, { backgroundColor: colors.primarySoft }]}>
+            <Ionicons name="sparkles-outline" size={20} color={colors.primaryDark} />
             <AppText weight="semiBold" color={colors.muted} style={styles.testNoteText}>
-              Tes penempatan tidak memberi XP, tidak mengubah streak, dan jawabannya dijelaskan satu per
-              satu. Hasilnya menentukan Day mulai; Day sebelumnya ditandai dilewati dan tetap bisa
-              dimainkan sebagai ulangan.
+              Tes tanpa XP, tidak mengubah streak. Hasilnya menentukan Day mulai.
             </AppText>
-          </Card>
+          </View>
           <PrimaryButton
             title="Coba tes singkat"
             colors={colors}
             onPress={() => setStep('placement')}
-            style={styles.mainButton}
+            style={styles.fixedButton}
           />
           <Pressable
             accessibilityRole="button"
@@ -469,7 +469,7 @@ export function OnboardingScreen({
           </Pressable>
         </>
       ) : null}
-    </ScrollView>
+    </View>
   );
 }
 
@@ -503,19 +503,19 @@ function Option({
         },
       ]}>
       <View style={[styles.optionIcon, { backgroundColor: selected ? colors.surface : colors.surface2 }]}>
-        <Ionicons name={icon} size={25} color={colors.primaryDark} />
+        <Ionicons name={icon} size={22} color={colors.primaryDark} />
       </View>
       <View style={{ flex: 1 }}>
         <AppText weight="extraBold" color={colors.ink} style={styles.optionTitle}>
           {title}
         </AppText>
-        <AppText weight="semiBold" color={colors.muted} style={styles.optionSub}>
+        <AppText weight="semiBold" color={colors.muted} style={styles.optionSub} numberOfLines={1}>
           {sub}
         </AppText>
       </View>
       <Ionicons
         name={selected ? 'checkmark-circle' : 'ellipse-outline'}
-        size={25}
+        size={24}
         color={selected ? colors.primary : colors.line}
       />
     </Pressable>
@@ -563,7 +563,7 @@ function Promise({
 function GuideNote({ colors, text }: { colors: Palette; text: string }) {
   return (
     <View style={styles.guideNote}>
-      <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+      <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
       <AppText weight="semiBold" color={colors.muted} style={styles.guideNoteText}>
         {text}
       </AppText>
@@ -585,10 +585,10 @@ function ResultStat({ colors, value, label }: { colors: Palette; value: string; 
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 42 },
-  fixedContent: { flex: 1, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28 },
+  screen: { flex: 1, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20 },
   fixedButton: { marginTop: 'auto' },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 22 },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 },
+  topRowCompact: { marginBottom: 12 },
   backButton: {
     width: 44,
     height: 44,
@@ -601,18 +601,21 @@ const styles = StyleSheet.create({
   progressTrack: { flex: 1, height: 14, borderRadius: 99, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 99 },
   mascotRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  mascotRowSmall: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 20 },
-  bubble: { flex: 1, borderWidth: 2, borderRadius: 22, borderBottomLeftRadius: 6, padding: 16 },
-  bubbleText: { fontSize: 14.5, lineHeight: 22 },
-  welcomeTitle: { marginTop: 24, fontSize: 29, lineHeight: 35, letterSpacing: -0.4 },
-  welcomeSub: { marginTop: 9, fontSize: 15, lineHeight: 23 },
-  centerGuide: { marginTop: 22, alignItems: 'center' },
+  mascotRowSmall: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
+  bubble: { flex: 1, borderWidth: 2, borderRadius: 22, borderBottomLeftRadius: 6, padding: 14 },
+  bubbleSmall: { paddingVertical: 10 },
+  bubbleText: { fontSize: 14, lineHeight: 20 },
+  welcomeTitle: { marginTop: 22, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  welcomeTitleCompact: { marginTop: 16, fontSize: 25, lineHeight: 31 },
+  welcomeSub: { marginTop: 8, fontSize: 14.5, lineHeight: 21 },
+  centerGuide: { marginTop: 18, alignItems: 'center' },
+  centerGuideCompact: { marginTop: 12 },
   miniNav: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    paddingVertical: 8,
+    paddingVertical: 6,
   },
   miniNavIcon: { width: 48, alignItems: 'center' },
   centerFab: {
@@ -635,62 +638,81 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   dayBadgeText: { fontSize: 10.5 },
-  guideNotes: { marginTop: 14, gap: 12 },
-  guideNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  guideNoteText: { flex: 1, fontSize: 13.5, lineHeight: 20 },
+  guideNotes: { marginTop: 12, gap: 10 },
+  guideNotesCompact: { marginTop: 10, gap: 8 },
+  guideNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
+  guideNoteText: { flex: 1, fontSize: 13.5, lineHeight: 19 },
   promiseRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  promise: { flex: 1, alignItems: 'center', paddingHorizontal: 8, paddingVertical: 15 },
-  promiseTitle: { marginTop: 7, fontSize: 15 },
+  promise: { flex: 1, alignItems: 'center', paddingHorizontal: 8, paddingVertical: 13 },
+  promiseTitle: { marginTop: 6, fontSize: 15 },
   promiseSub: { marginTop: 2, fontSize: 11.5, textAlign: 'center' },
-  title: { fontSize: 27, lineHeight: 33, letterSpacing: -0.35 },
-  sub: { marginTop: 8, fontSize: 14.5, lineHeight: 22 },
-  optionList: { gap: 11, marginTop: 22 },
+  title: { fontSize: 26, lineHeight: 32, letterSpacing: -0.35 },
+  titleCompact: { fontSize: 24, lineHeight: 29 },
+  sub: { marginTop: 7, fontSize: 14, lineHeight: 20 },
+  subCompact: { marginTop: 5 },
+  optionList: { gap: 9, marginTop: 16 },
   option: {
-    minHeight: 76,
+    minHeight: 62,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 13,
+    gap: 12,
     borderWidth: 2,
-    borderRadius: 21,
-    padding: 15,
+    borderRadius: 19,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
   },
   optionIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
+    width: 42,
+    height: 42,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  optionTitle: { fontSize: 16 },
-  optionSub: { marginTop: 3, fontSize: 13, lineHeight: 18 },
-  testNote: { flexDirection: 'row', gap: 12, marginTop: 16 },
-  testNoteText: { flex: 1, fontSize: 13.5, lineHeight: 20 },
-  mainButton: { marginTop: 24 },
-  textButton: { alignItems: 'center', paddingVertical: 16 },
+  optionTitle: { fontSize: 15.5 },
+  optionSub: { marginTop: 2, fontSize: 12.5, lineHeight: 16 },
+  testNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    marginTop: 12,
+  },
+  testNoteText: { flex: 1, fontSize: 13, lineHeight: 18 },
+  textButton: {
+    minHeight: 46,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+  },
   textButtonText: { fontSize: 15 },
   placementHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  placementTitle: { marginTop: 3, fontSize: 22, lineHeight: 27 },
+  placementSub: { marginTop: 3, fontSize: 13, lineHeight: 18 },
   eyebrow: { fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase' },
-  questionTrack: { height: 10, borderRadius: 99, overflow: 'hidden', marginTop: 20 },
+  questionTrack: { height: 10, borderRadius: 99, overflow: 'hidden', marginTop: 14 },
   questionFill: { height: '100%', borderRadius: 99 },
   questionMeta: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    marginTop: 20,
+    marginTop: 14,
   },
   questionKind: { fontSize: 12.5 },
-  questionTitle: { marginTop: 10, fontSize: 23, lineHeight: 29 },
-  feedbackCard: { marginTop: 22 },
-  feedbackTitle: { fontSize: 17 },
-  feedbackText: { marginTop: 7, marginBottom: 16, fontSize: 14, lineHeight: 21 },
-  resultHero: { alignItems: 'center', paddingTop: 6 },
-  resultTitle: { marginTop: 16, fontSize: 29, lineHeight: 35, textAlign: 'center' },
-  resultText: { marginTop: 9, fontSize: 15, lineHeight: 23, textAlign: 'center' },
-  resultCard: { marginTop: 22 },
-  resultTopic: { marginTop: 5, fontSize: 20, lineHeight: 26 },
-  resultStats: { flexDirection: 'row', gap: 9, marginTop: 18 },
-  resultStat: { flex: 1, alignItems: 'center', borderRadius: 17, paddingVertical: 13, paddingHorizontal: 6 },
+  questionTitle: { marginTop: 8, marginBottom: 14, fontSize: 21, lineHeight: 26 },
+  feedbackCard: { marginTop: 'auto' },
+  feedbackTitle: { fontSize: 16.5 },
+  feedbackText: { marginTop: 5, marginBottom: 13, fontSize: 13.5, lineHeight: 19 },
+  resultHero: { alignItems: 'center' },
+  resultTitle: { marginTop: 12, fontSize: 27, lineHeight: 33, textAlign: 'center' },
+  resultText: { marginTop: 7, fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  resultCard: { marginTop: 16 },
+  resultTopic: { marginTop: 4, fontSize: 19, lineHeight: 24 },
+  resultCardSub: { marginTop: 5, fontSize: 13.5, lineHeight: 19 },
+  resultStats: { flexDirection: 'row', gap: 9, marginTop: 14 },
+  resultStat: { flex: 1, alignItems: 'center', borderRadius: 16, paddingVertical: 11, paddingHorizontal: 6 },
   resultStatValue: { fontSize: 16 },
-  resultStatLabel: { marginTop: 3, fontSize: 11.5, textAlign: 'center' },
+  resultStatLabel: { marginTop: 2, fontSize: 11.5, textAlign: 'center' },
 });
