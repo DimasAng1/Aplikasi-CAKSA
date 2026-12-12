@@ -47,10 +47,22 @@ penting mereka mau bertahan terdaftar 14 hari.
       tautan undangan, coba pakai beberapa kali selama dua minggu,
       dan **jangan keluar dari program uji sebelum 14 hari lewat**,
       walaupun sudah selesai mencoba.
-- [ ] Siapkan kalimat undangan singkat yang bisa diteruskan lewat
-      WhatsApp, berisi: ini aplikasi belajar bahasa Inggris 30 hari,
-      yang dibutuhkan cuma memasang, mencoba sebentar beberapa kali,
-      dan memberi tahu kalau ada yang janggal.
+- [x] Kalimat undangan singkat siap salin untuk WhatsApp sudah
+      disiapkan di bawah; tinggal ganti nama dan kirim saat jalur
+      uji tertutupnya sudah dibuka.
+
+### Kalimat undangan siap salin
+
+> Halo [Nama], saya lagi menyiapkan aplikasi belajar bahasa Inggris
+> namanya CAKSA — program 30 hari, satu sesi singkat per hari.
+> Boleh minta tolong jadi penguji sebelum rilis resmi? Caranya
+> gampang: saya kirim tautan undangannya, kamu pasang aplikasinya
+> dari tautan itu, lalu coba pakai sebentar beberapa kali selama
+> dua minggu. Satu hal penting: jangan keluar dari program
+> ujinya sebelum 14 hari lewat, walaupun sudah selesai mencoba —
+> Google mensyaratkan penguji tetap terdaftar selama itu. Kalau
+> ada tampilan atau suara yang terasa janggal, kabari saya saja.
+> Terima kasih banyak ya!
 
 ## Saat uji tertutup berjalan
 

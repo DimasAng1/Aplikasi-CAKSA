@@ -128,11 +128,16 @@ diubah. **Belum ada** berarti memang belum dibangun.
       2026 Dimas menjalankan CAKSA di HP sungguhan lewat Expo Go;
       halaman sambutan dibuat muat satu layar tanpa scroll dan tombol
       konfirmasi tes singkat yang tertutup di bawah sudah diperbaiki,
-      lalu Dimas menyatakan halaman sambutan sudah bagus. Yang masih
-      belum terverifikasi di HP: sesi Day 1 sampai tuntas, suara
-      contoh, ketepatan pengingat, mode gelap di semua layar, build
-      preview, ukuran unduhan awal < 50 MB, dan Beranda tampil
-      < 3 detik di HP kelas menengah.
+      lalu Dimas menyatakan halaman sambutan sudah bagus. Baris atas
+      Beranda (bendera EN + chip streak, tanpa chip "1 beku") juga
+      sudah disetujui Dimas di HP. Dua temuan suara pagi itu sudah
+      diperbaiki dan ter-push, menunggu dengar ulang Dimas sesudah
+      `git pull`: tombol speaker Kartu Kata yang malah membalik kartu,
+      dan pelafalan yang beraksen Indonesia karena suara Inggris
+      belum ditunjuk secara tegas. Yang masih belum terverifikasi
+      di HP: sesi Day 1 sampai tuntas, ketepatan pengingat, mode
+      gelap di semua layar, build preview, ukuran unduhan awal
+      < 50 MB, dan Beranda tampil < 3 detik di HP kelas menengah.
 - [ ] Uji tertutup Google Play: akun developer personal baru wajib
       melewati closed testing minimal 12 penguji terdaftar
       terus-menerus 14 hari sebelum boleh mengajukan rilis publik.
