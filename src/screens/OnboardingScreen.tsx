@@ -15,7 +15,7 @@ import {
 } from '../components/ui';
 import { ExerciseBody } from './LessonScreen';
 
-type Step = 'welcome' | 'goal' | 'time' | 'level' | 'placement' | 'result';
+type Step = 'welcome' | 'guide' | 'goal' | 'time' | 'level' | 'placement' | 'result';
 
 const GOALS: {
   value: LearningGoal;
@@ -52,9 +52,10 @@ const LEVELS: {
 ];
 
 const STEP_PROGRESS: Record<Step, number> = {
-  welcome: 12,
-  goal: 32,
-  time: 52,
+  welcome: 10,
+  guide: 22,
+  goal: 36,
+  time: 54,
   level: 72,
   placement: 86,
   result: 100,
@@ -84,7 +85,8 @@ export function OnboardingScreen({
   };
 
   const back = () => {
-    if (step === 'goal') setStep('welcome');
+    if (step === 'guide') setStep('welcome');
+    if (step === 'goal') setStep('guide');
     if (step === 'time') setStep('goal');
     if (step === 'level') setStep('time');
   };
@@ -106,7 +108,7 @@ export function OnboardingScreen({
 
   const header = (
     <View style={styles.topRow}>
-      {step === 'goal' || step === 'time' || step === 'level' ? (
+      {step === 'guide' || step === 'goal' || step === 'time' || step === 'level' ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Kembali"
@@ -266,63 +268,99 @@ export function OnboardingScreen({
     );
   }
 
-  return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      {header}
+  // Halaman sambutan dan penjelasan tombol tengah sengaja satu layar penuh
+  // tanpa scroll, seperti halaman per langkah berikutnya: isi ringkas di
+  // atas, tombol lanjut selalu menempel di bawah dan langsung kelihatan.
+  if (step === 'welcome' || step === 'guide') {
+    return (
+      <View style={styles.fixedContent}>
+        {header}
 
-      {step === 'welcome' ? (
-        <>
-          <View style={styles.mascotRow}>
-            <Mascot size={118} />
-            <View style={[styles.bubble, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-              <AppText weight="semiBold" color={colors.ink} style={styles.bubbleText}>
-                Hai! Kenalin, aku <AppText weight="extraBold" color={colors.primaryDark}>CAKSA</AppText> —{' '}
-                <AppText weight="extraBold" color={colors.ink}>Cakap Kuasai Bahasa</AppText>. Yuk, belajar
-                bareng aku: 30 hari, satu sesi singkat tiap hari.
-              </AppText>
-            </View>
-          </View>
-          <AppText weight="extraBold" color={colors.ink} style={styles.welcomeTitle}>
-            Jadi cakap, kuasai bahasa baru.
-          </AppText>
-          <AppText weight="semiBold" color={colors.muted} style={styles.welcomeSub}>
-            Bahasa pertama kita Inggris. Tiap hari ada 10–15 soal yang pelan-pelan makin menantang,
-            dari sapaan sederhana sampai berani ngobrol. Salah jawab tidak mengurangi XP, dan tidak ada
-            hati atau permata yang membatasi belajar.
-          </AppText>
-
-          <Card colors={colors} style={styles.centerGuide}>
-            <View style={styles.miniNav}>
-              <MiniNavIcon colors={colors} icon="home-outline" />
-              <MiniNavIcon colors={colors} icon="copy-outline" />
-              <View style={[styles.centerFab, { backgroundColor: colors.primary, shadowColor: colors.primaryDark }]}>
-                <CalendarSparkleIcon size={30} />
-                <View style={[styles.dayBadge, { backgroundColor: colors.yellow }]}>
-                  <AppText weight="extraBold" color="#7a5500" style={styles.dayBadgeText}>
-                    Day 1
-                  </AppText>
-                </View>
+        {step === 'welcome' ? (
+          <>
+            <View style={styles.mascotRow}>
+              <Mascot size={104} />
+              <View style={[styles.bubble, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+                <AppText weight="semiBold" color={colors.ink} style={styles.bubbleText}>
+                  Hai! Kenalin, aku <AppText weight="extraBold" color={colors.primaryDark}>CAKSA</AppText> —{' '}
+                  <AppText weight="extraBold" color={colors.ink}>Cakap Kuasai Bahasa</AppText>. Yuk, belajar
+                  bareng aku: 30 hari, satu sesi singkat tiap hari.
+                </AppText>
               </View>
-              <MiniNavIcon colors={colors} icon="bar-chart-outline" />
-              <MiniNavIcon colors={colors} icon="person-outline" />
             </View>
-            <AppText weight="extraBold" color={colors.ink} style={styles.centerGuideTitle}>
+            <AppText weight="extraBold" color={colors.ink} style={styles.welcomeTitle}>
+              Jadi cakap, kuasai bahasa baru.
+            </AppText>
+            <AppText weight="semiBold" color={colors.muted} style={styles.welcomeSub}>
+              Bahasa pertama kita Inggris. Satu sesi singkat tiap hari, tanpa hati atau permata yang
+              membatasi belajar.
+            </AppText>
+            <View style={styles.promiseRow}>
+              <Promise colors={colors} icon="calendar-outline" title="30 hari" sub="Jalur jelas" />
+              <Promise colors={colors} icon="flash-outline" title="100 XP" sub="Target harian" />
+              <Promise colors={colors} icon="mic-outline" title="Bicara" sub="Sejak Day 1" />
+            </View>
+            <PrimaryButton
+              title="Yuk, mulai"
+              colors={colors}
+              onPress={() => setStep('guide')}
+              style={styles.fixedButton}
+            />
+          </>
+        ) : (
+          <>
+            <AppText weight="extraBold" color={colors.ink} style={styles.title}>
               Tombol tengah itu perjalanan 30 harimu.
             </AppText>
-            <AppText weight="semiBold" color={colors.muted} style={styles.centerGuideText}>
+            <AppText weight="semiBold" color={colors.muted} style={styles.sub}>
               Ikon kalender berkilau di tengah menu bawah membuka peta Day 1–30. Tombol itu sengaja tanpa
               label teks; lencana Day menunjukkan posisi belajarmu.
             </AppText>
-          </Card>
+            <Card colors={colors} style={styles.centerGuide}>
+              <View style={styles.miniNav}>
+                <MiniNavIcon colors={colors} icon="home-outline" />
+                <MiniNavIcon colors={colors} icon="copy-outline" />
+                <View style={[styles.centerFab, { backgroundColor: colors.primary, shadowColor: colors.primaryDark }]}>
+                  <CalendarSparkleIcon size={30} />
+                  <View style={[styles.dayBadge, { backgroundColor: colors.yellow }]}>
+                    <AppText weight="extraBold" color="#7a5500" style={styles.dayBadgeText}>
+                      Day 1
+                    </AppText>
+                  </View>
+                </View>
+                <MiniNavIcon colors={colors} icon="bar-chart-outline" />
+                <MiniNavIcon colors={colors} icon="person-outline" />
+              </View>
+            </Card>
+            <Card colors={colors} style={styles.guideNotes}>
+              <GuideNote
+                colors={colors}
+                text="Tiap hari ada 10–15 soal yang pelan-pelan makin menantang, dari sapaan sederhana sampai berani ngobrol."
+              />
+              <GuideNote
+                colors={colors}
+                text="Salah jawab tidak mengurangi XP. Soalnya muncul kembali di akhir sesi sampai kamu bisa."
+              />
+              <GuideNote
+                colors={colors}
+                text="Tidak ada hati atau permata. Kamu selalu boleh terus belajar."
+              />
+            </Card>
+            <PrimaryButton
+              title="Lanjut"
+              colors={colors}
+              onPress={() => setStep('goal')}
+              style={styles.fixedButton}
+            />
+          </>
+        )}
+      </View>
+    );
+  }
 
-          <View style={styles.promiseRow}>
-            <Promise colors={colors} icon="calendar-outline" title="30 hari" sub="Jalur jelas" />
-            <Promise colors={colors} icon="flash-outline" title="100 XP" sub="Target harian" />
-            <Promise colors={colors} icon="mic-outline" title="Bicara" sub="Sejak Day 1" />
-          </View>
-          <PrimaryButton title="Yuk, mulai" colors={colors} onPress={() => setStep('goal')} style={styles.mainButton} />
-        </>
-      ) : null}
+  return (
+    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      {header}
 
       {step === 'goal' ? (
         <>
@@ -522,6 +560,17 @@ function Promise({
   );
 }
 
+function GuideNote({ colors, text }: { colors: Palette; text: string }) {
+  return (
+    <View style={styles.guideNote}>
+      <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+      <AppText weight="semiBold" color={colors.muted} style={styles.guideNoteText}>
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
 function ResultStat({ colors, value, label }: { colors: Palette; value: string; label: string }) {
   return (
     <View style={[styles.resultStat, { backgroundColor: colors.surface2 }]}>
@@ -537,6 +586,8 @@ function ResultStat({ colors, value, label }: { colors: Palette; value: string; 
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 42 },
+  fixedContent: { flex: 1, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28 },
+  fixedButton: { marginTop: 'auto' },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 22 },
   backButton: {
     width: 44,
@@ -584,8 +635,9 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   dayBadgeText: { fontSize: 10.5 },
-  centerGuideTitle: { marginTop: 14, fontSize: 17, textAlign: 'center' },
-  centerGuideText: { marginTop: 6, fontSize: 13.5, lineHeight: 20, textAlign: 'center' },
+  guideNotes: { marginTop: 14, gap: 12 },
+  guideNote: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  guideNoteText: { flex: 1, fontSize: 13.5, lineHeight: 20 },
   promiseRow: { flexDirection: 'row', gap: 10, marginTop: 14 },
   promise: { flex: 1, alignItems: 'center', paddingHorizontal: 8, paddingVertical: 15 },
   promiseTitle: { marginTop: 7, fontSize: 15 },

@@ -57,7 +57,15 @@ describe('onboarding dan tes penempatan', () => {
     await renderApp();
     expect(await screen.findByText('Yuk, mulai')).toBeTruthy();
 
+    // Halaman pertama satu layar tanpa scroll; penjelasan tombol tengah
+    // pindah ke halaman berikutnya, tombol kembali membawanya pulang.
     await user.press(screen.getByText('Yuk, mulai'));
+    expect(await screen.findByText('Tombol tengah itu perjalanan 30 harimu.')).toBeTruthy();
+    await user.press(screen.getByLabelText('Kembali'));
+    expect(await screen.findByText('Yuk, mulai')).toBeTruthy();
+    await user.press(screen.getByText('Yuk, mulai'));
+    await user.press(await screen.findByText('Lanjut'));
+
     expect(await screen.findByText('Belajar Inggris buat apa?')).toBeTruthy();
     await user.press(screen.getByLabelText(/Kerja dan karier/));
     await user.press(screen.getByText('Lanjut'));
@@ -91,6 +99,7 @@ describe('onboarding dan tes penempatan', () => {
   it('langsung mulai Day 1 tanpa tes', async () => {
     await renderApp();
     await user.press(await screen.findByText('Yuk, mulai'));
+    await user.press(await screen.findByText('Lanjut'));
     await user.press(await screen.findByText('Lanjut'));
     await user.press(await screen.findByText('Lanjut'));
     await user.press(await screen.findByText('Langsung mulai Day 1 saja'));
@@ -486,6 +495,7 @@ describe('alur tambahan yang juga harus hidup', () => {
   it('tes penempatan tuntas semua benar membuka hasil dan pilihan Day 1', async () => {
     await renderApp();
     await user.press(await screen.findByText('Yuk, mulai'));
+    await user.press(await screen.findByText('Lanjut'));
     // Tekan semua pilihan tujuan, jam, dan tingkat satu per satu.
     for (const label of [/Sekolah atau kuliah/, /Perjalanan\./, /Umum\./]) {
       await user.press(screen.getByLabelText(label));
