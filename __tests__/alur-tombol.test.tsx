@@ -85,9 +85,18 @@ describe('onboarding dan tes penempatan', () => {
     expect(await screen.findByText('Santai aja, ini bukan ujian')).toBeTruthy();
     const first = PLACEMENT_QUESTIONS[0].exercise;
     const correct = first.options![first.answerIndex!];
+    // Tombol konfirmasi ada sebelum menjawab, dan sesudah menjawab
+    // panel umpan balik menempel di bawah layar (bukan ditumpuk di
+    // bawah soal sampai tombol lanjutnya terdorong keluar layar).
+    expect(screen.getByText('Cek jawaban')).toBeTruthy();
+    expect(screen.queryByTestId('placement-feedback')).toBeNull();
     await user.press(screen.getByLabelText(correct));
     await user.press(screen.getByText('Cek jawaban'));
     expect(await screen.findByText('Tepat banget!')).toBeTruthy();
+    const sheet = screen.getByTestId('placement-feedback');
+    const sheetStyle = Object.assign({}, ...[].concat(sheet.props.style));
+    expect(sheetStyle.position).toBe('absolute');
+    expect(sheetStyle.bottom).toBe(0);
     await user.press(screen.getByText('Soal berikutnya'));
 
     expect(await screen.findByText(/Soal 2 dari 10/)).toBeTruthy();

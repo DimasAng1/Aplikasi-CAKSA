@@ -13,6 +13,7 @@ import { DAY_TOPICS, exercisesForDay } from '../data';
 import { addStudySeconds, currentTimeMillis, localDateKey } from '../progress';
 import type { Palette } from '../theme';
 import type { Exercise, ProgressState } from '../types';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, FlameIcon, Mascot, PrimaryButton, TierChip } from '../components/ui';
 
 interface Feedback {
@@ -51,6 +52,7 @@ export function LessonScreen({
   onComplete: (earned: number, studySeconds: number) => void;
   onCards: (patch: Partial<ProgressState>) => void;
 }) {
+  const insets = useSafeAreaInsets();
   const [initialQuestionsDone] = useState(() => (repeat ? 0 : progress.questionsDone));
   const [initialXpToday] = useState(() => progress.xpToday);
   const [initialSessionXp] = useState(() => progress.sessionXp);
@@ -282,6 +284,7 @@ export function LessonScreen({
             {
               backgroundColor: feedback.ok ? colors.primarySoft : colors.dangerSoft,
               borderTopColor: feedback.ok ? colors.primary : colors.red,
+              paddingBottom: Math.max(28, insets.bottom + 16),
             },
           ]}>
           <ScrollView showsVerticalScrollIndicator={false} style={styles.feedbackScroll}>
@@ -363,42 +366,49 @@ export function ExerciseBody({
   colors,
   onAnswer,
   soundEnabled = true,
+  compact = false,
 }: {
   exercise: Exercise;
   colors: Palette;
   onAnswer: (ok: boolean, skipped?: boolean) => void;
   /** Suara otomatis; tombol speaker manual tetap selalu berfungsi. */
   soundEnabled?: boolean;
+  /**
+   * Versi ringkas buat halaman satu layar tanpa scroll (tes
+   * penempatan): jarak dan ukuran dirampingkan supaya tombol
+   * konfirmasi tidak terdorong keluar layar.
+   */
+  compact?: boolean;
 }) {
   if (exercise.type === 'choice' || exercise.type === 'listen') {
     return (
-      <ChoiceExercise exercise={exercise} colors={colors} onAnswer={onAnswer} soundEnabled={soundEnabled} />
+      <ChoiceExercise exercise={exercise} colors={colors} onAnswer={onAnswer} soundEnabled={soundEnabled} compact={compact} />
     );
   }
   if (exercise.type === 'build') {
-    return <BuildExercise exercise={exercise} colors={colors} onAnswer={onAnswer} soundEnabled={soundEnabled} />;
+    return <BuildExercise exercise={exercise} colors={colors} onAnswer={onAnswer} soundEnabled={soundEnabled} compact={compact} />;
   }
   if (exercise.type === 'match') {
-    return <MatchExercise exercise={exercise} colors={colors} onAnswer={onAnswer} soundEnabled={soundEnabled} />;
+    return <MatchExercise exercise={exercise} colors={colors} onAnswer={onAnswer} soundEnabled={soundEnabled} compact={compact} />;
   }
-  return <SpeakExercise exercise={exercise} colors={colors} onAnswer={onAnswer} />;
+  return <SpeakExercise exercise={exercise} colors={colors} onAnswer={onAnswer} compact={compact} />;
 }
 
-function SpeakerRow({ exercise, colors }: { exercise: Exercise; colors: Palette }) {
+function SpeakerRow({ exercise, colors, compact = false }: { exercise: Exercise; colors: Palette; compact?: boolean }) {
   return (
-    <View style={styles.speakerRow}>
+    <View style={[styles.speakerRow, compact && styles.speakerRowCompact]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Dengarkan"
         onPress={() => exercise.say && speak(exercise.say)}
-        style={[styles.speakerButton, { backgroundColor: colors.primary, shadowColor: colors.primaryDark }]}>
+        style={[styles.speakerButton, compact && styles.speakerButtonCompact, { backgroundColor: colors.primary, shadowColor: colors.primaryDark }]}>
         <Ionicons name="volume-high" size={30} color="#fff" />
       </Pressable>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Dengarkan pelan"
         onPress={() => exercise.say && speak(exercise.say, true)}
-        style={[styles.speakerButton, styles.slowButton, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        style={[styles.speakerButton, styles.slowButton, compact && styles.speakerButtonCompact, compact && styles.slowButtonCompact, { backgroundColor: colors.surface, borderColor: colors.line }]}>
         <Ionicons name="play-outline" size={25} color={colors.primaryDark} />
         <AppText weight="extraBold" color={colors.primaryDark} style={styles.slowText}>
           Pelan
@@ -407,7 +417,7 @@ function SpeakerRow({ exercise, colors }: { exercise: Exercise; colors: Palette 
       <View style={{ flex: 1 }}>
         {exercise.phrase ? (
           <>
-            <AppText weight="extraBold" color={colors.ink} style={styles.phrase}>
+            <AppText weight="extraBold" color={colors.ink} style={[styles.phrase, compact && styles.phraseCompact]}>
               {exercise.phrase}
             </AppText>
             {exercise.sub ? (
@@ -431,11 +441,13 @@ function ChoiceExercise({
   colors,
   onAnswer,
   soundEnabled,
+  compact = false,
 }: {
   exercise: Exercise;
   colors: Palette;
   onAnswer: (ok: boolean) => void;
   soundEnabled: boolean;
+  compact?: boolean;
 }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
@@ -458,8 +470,8 @@ function ChoiceExercise({
 
   return (
     <View>
-      <SpeakerRow exercise={exercise} colors={colors} />
-      <View style={styles.answers}>
+      <SpeakerRow exercise={exercise} colors={colors} compact={compact} />
+      <View style={[styles.answers, compact && styles.answersCompact]}>
         {exercise.options?.map((option, index) => {
           const selected = picked === index;
           const isAnswer = checked && index === exercise.answerIndex;
@@ -476,6 +488,7 @@ function ChoiceExercise({
               }}
               style={({ pressed }) => [
                 styles.option,
+                compact && styles.optionCompact,
                 {
                   backgroundColor: isAnswer || selected ? colors.primarySoft : isWrong ? colors.dangerSoft : colors.surface,
                   borderColor: isAnswer || selected ? colors.primary : isWrong ? colors.red : colors.line,
@@ -510,7 +523,7 @@ function ChoiceExercise({
           setChecked(true);
           answerTimer.current = setTimeout(() => onAnswer(picked === exercise.answerIndex), 420);
         }}
-        style={styles.checkButton}
+        style={[styles.checkButton, compact && styles.checkButtonCompact]}
       />
     </View>
   );
@@ -521,11 +534,13 @@ function BuildExercise({
   colors,
   onAnswer,
   soundEnabled,
+  compact = false,
 }: {
   exercise: Exercise;
   colors: Palette;
   onAnswer: (ok: boolean) => void;
   soundEnabled: boolean;
+  compact?: boolean;
 }) {
   const [chosen, setChosen] = useState<number[]>([]);
   const [checked, setChecked] = useState(false);
@@ -533,10 +548,10 @@ function BuildExercise({
 
   return (
     <View>
-      <AppText weight="semiBold" color={colors.muted} style={styles.buildSub}>
+      <AppText weight="semiBold" color={colors.muted} style={[styles.buildSub, compact && styles.buildSubCompact]}>
         {exercise.sub}
       </AppText>
-      <View style={[styles.buildZone, { borderColor: colors.line, backgroundColor: colors.surface }]}>
+      <View style={[styles.buildZone, compact && styles.buildZoneCompact, { borderColor: colors.line, backgroundColor: colors.surface }]}>
         {chosen.length === 0 ? (
           <AppText weight="semiBold" color={colors.muted} style={styles.buildPlaceholder}>
             Ketuk kata di bawah buat menyusun kalimatnya
@@ -549,7 +564,7 @@ function BuildExercise({
               accessibilityLabel={`Hapus kata ${words[wordIndex]}`}
               disabled={checked}
               onPress={() => setChosen((current) => current.filter((item) => item !== wordIndex))}
-              style={[styles.wordChip, { backgroundColor: colors.primarySoft, borderColor: colors.primary }]}>
+              style={[styles.wordChip, compact && styles.wordChipCompact, { backgroundColor: colors.primarySoft, borderColor: colors.primary }]}>
               <AppText weight="bold" color={colors.ink} style={styles.wordText}>
                 {words[wordIndex]}
               </AppText>
@@ -557,7 +572,7 @@ function BuildExercise({
           ))
         )}
       </View>
-      <View style={styles.wordBank}>
+      <View style={[styles.wordBank, compact && styles.wordBankCompact]}>
         {words.map((word, index) => {
           const used = chosen.includes(index);
           return (
@@ -569,6 +584,7 @@ function BuildExercise({
               onPress={() => setChosen((current) => [...current, index])}
               style={[
                 styles.wordChip,
+                compact && styles.wordChipCompact,
                 {
                   backgroundColor: used ? colors.surface2 : colors.surface,
                   borderColor: colors.line,
@@ -594,7 +610,7 @@ function BuildExercise({
           if (ok && soundEnabled) speak(built.join(' '));
           onAnswer(ok);
         }}
-        style={styles.checkButton}
+        style={[styles.checkButton, compact && styles.checkButtonCompact]}
       />
     </View>
   );
@@ -605,11 +621,13 @@ function MatchExercise({
   colors,
   onAnswer,
   soundEnabled,
+  compact = false,
 }: {
   exercise: Exercise;
   colors: Palette;
   onAnswer: (ok: boolean) => void;
   soundEnabled: boolean;
+  compact?: boolean;
 }) {
   const pairs = useMemo(() => exercise.pairs ?? [], [exercise.pairs]);
   const rightOrder = useMemo(() => {
@@ -684,7 +702,7 @@ function MatchExercise({
             accessibilityRole="button"
             accessibilityLabel={pair[0]}
             onPress={() => choose('left', index)}
-            style={[styles.matchChip, chipStyle(index, selectedLeft === index, wrongPair?.[0] === index)]}>
+            style={[styles.matchChip, compact && styles.matchChipCompact, chipStyle(index, selectedLeft === index, wrongPair?.[0] === index)]}>
             <AppText weight="bold" color={colors.ink} style={styles.matchText}>
               {pair[0]}
             </AppText>
@@ -698,7 +716,7 @@ function MatchExercise({
             accessibilityRole="button"
             accessibilityLabel={pairs[index][1]}
             onPress={() => choose('right', index)}
-            style={[styles.matchChip, chipStyle(index, selectedRight === index, wrongPair?.[1] === index)]}>
+            style={[styles.matchChip, compact && styles.matchChipCompact, chipStyle(index, selectedRight === index, wrongPair?.[1] === index)]}>
             <AppText weight="bold" color={colors.ink} style={styles.matchText}>
               {pairs[index][1]}
             </AppText>
@@ -713,10 +731,12 @@ function SpeakExercise({
   exercise,
   colors,
   onAnswer,
+  compact = false,
 }: {
   exercise: Exercise;
   colors: Palette;
   onAnswer: (ok: boolean, skipped?: boolean) => void;
+  compact?: boolean;
 }) {
   const [mode, setMode] = useState<'speak' | 'type'>('speak');
   const [typed, setTyped] = useState('');
@@ -730,7 +750,7 @@ function SpeakExercise({
 
   return (
     <View>
-      <SpeakerRow exercise={exercise} colors={colors} />
+      <SpeakerRow exercise={exercise} colors={colors} compact={compact} />
       {mode === 'speak' ? (
         <View style={styles.micWrap}>
           <Pressable
@@ -743,6 +763,7 @@ function SpeakExercise({
             }}
             style={[
               styles.micButton,
+              compact && styles.micButtonCompact,
               {
                 backgroundColor: practiced ? colors.primary : colors.coral,
                 shadowColor: practiced ? colors.primaryDark : colors.coralDark,
@@ -760,7 +781,7 @@ function SpeakExercise({
             colors={colors}
             disabled={!practiced}
             onPress={() => submit(true)}
-            style={styles.checkButton}
+            style={[styles.checkButton, compact && styles.checkButtonCompact]}
           />
           <Pressable accessibilityRole="button" onPress={() => setMode('type')} style={styles.textButton}>
             <AppText weight="extraBold" color={colors.primaryDark} style={styles.textButtonText}>
@@ -800,7 +821,7 @@ function SpeakExercise({
             colors={colors}
             disabled={typed.trim().length === 0}
             onPress={() => submit(normalize(typed) === normalize(exercise.phrase ?? ''))}
-            style={styles.checkButton}
+            style={[styles.checkButton, compact && styles.checkButtonCompact]}
           />
           <Pressable accessibilityRole="button" onPress={() => setMode('speak')} style={styles.textButton}>
             <AppText weight="extraBold" color={colors.primaryDark} style={styles.textButtonText}>
@@ -988,4 +1009,19 @@ const styles = StyleSheet.create({
   },
   doneStatValue: { fontSize: 16 },
   doneButton: { width: '100%', marginTop: 26 },
+  // Versi ringkas buat tes penempatan satu layar: cukup rapat supaya
+  // tombol konfirmasi tetap kelihatan, teks tetap gampang dibaca.
+  speakerRowCompact: { marginBottom: 12 },
+  speakerButtonCompact: { width: 62, height: 52, borderRadius: 17 },
+  slowButtonCompact: { width: 50 },
+  phraseCompact: { fontSize: 19, lineHeight: 24 },
+  answersCompact: { gap: 8 },
+  optionCompact: { minHeight: 52, paddingVertical: 10 },
+  checkButtonCompact: { marginTop: 14 },
+  buildSubCompact: { marginBottom: 10 },
+  buildZoneCompact: { minHeight: 62, padding: 10 },
+  wordBankCompact: { marginTop: 12, gap: 7 },
+  wordChipCompact: { paddingHorizontal: 11, paddingVertical: 8 },
+  matchChipCompact: { minHeight: 50, paddingVertical: 9 },
+  micButtonCompact: { width: 88, height: 88, borderRadius: 44 },
 });

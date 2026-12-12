@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DAY_TOPICS, PLACEMENT_QUESTIONS, dayPlan, placementStartDay } from '../data';
 import type { OnboardingChoices } from '../progress';
 import type { Palette } from '../theme';
@@ -82,6 +83,13 @@ export function OnboardingScreen({
   // supaya tetap muat tanpa pengguna harus menggeser halaman.
   const { height } = useWindowDimensions();
   const compact = height < 740;
+  // Tombol paling bawah jangan sampai tertutup bilah navigasi HP:
+  // jarak bawah mengikuti area aman perangkat.
+  const insets = useSafeAreaInsets();
+  const screenStyle = [
+    styles.screen,
+    { paddingBottom: Math.max(16, insets.bottom + 12) },
+  ];
 
   const score = answers.filter(Boolean).length;
   const startDay = placementStartDay(score);
@@ -114,7 +122,7 @@ export function OnboardingScreen({
   };
 
   const header = (
-    <View style={[styles.topRow, compact && styles.topRowCompact]}>
+    <View style={[styles.topRow, (compact || step === 'placement') && styles.topRowCompact]}>
       {step === 'guide' || step === 'goal' || step === 'time' || step === 'level' ? (
         <Pressable
           accessibilityRole="button"
@@ -144,21 +152,20 @@ export function OnboardingScreen({
   if (step === 'placement' && currentQuestion) {
     const exercise = currentQuestion.exercise;
     return (
-      <View style={styles.screen}>
+      <View style={styles.placementRoot}>
+        <View style={screenStyle}>
         {header}
         <View style={styles.placementHead}>
           <View style={{ flex: 1 }}>
-            <AppText weight="extraBold" color={colors.primaryDark} style={styles.eyebrow}>
-              Tes penempatan
-            </AppText>
             <AppText weight="extraBold" color={colors.ink} style={styles.placementTitle}>
               Santai aja, ini bukan ujian
             </AppText>
             <AppText weight="semiBold" color={colors.muted} style={styles.placementSub}>
-              Soal {questionIndex + 1} dari {PLACEMENT_QUESTIONS.length} · tanpa XP, tanpa streak.
+              Tes penempatan · Soal {questionIndex + 1} dari {PLACEMENT_QUESTIONS.length} · tanpa
+              XP, tanpa streak.
             </AppText>
           </View>
-          <Mascot size={compact ? 48 : 60} />
+          <Mascot size={compact ? 42 : 50} />
         </View>
         <View style={[styles.questionTrack, { backgroundColor: colors.surface2 }]}>
           <View
@@ -185,20 +192,42 @@ export function OnboardingScreen({
           exercise={exercise}
           colors={colors}
           onAnswer={answerPlacement}
+          compact
         />
+        {!feedback ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => finish(1, null)}
+            style={[styles.textButton, styles.fixedButton]}>
+            <AppText weight="extraBold" color={colors.primaryDark} style={styles.textButtonText}>
+              Lewati tes, mulai Day 1 saja
+            </AppText>
+          </Pressable>
+        ) : null}
+        </View>
         {feedback ? (
-          <Card
-            colors={colors}
+          // Panel umpan balik menempel di bawah layar (seperti sesi
+          // pelajaran), bukan ditumpuk di bawah soal. Ditumpuk membuat
+          // panel dan tombolnya terdorong keluar layar di HP pendek;
+          // sebagai panel bawah, tombol lanjut selalu kelihatan.
+          <View
+            testID="placement-feedback"
             style={[
-              styles.feedbackCard,
-              { backgroundColor: feedback.ok ? colors.primarySoft : colors.dangerSoft },
+              styles.feedbackSheet,
+              {
+                backgroundColor: feedback.ok ? colors.primarySoft : colors.dangerSoft,
+                borderTopColor: feedback.ok ? colors.primary : colors.red,
+                paddingBottom: Math.max(20, insets.bottom + 14),
+              },
             ]}>
-            <AppText weight="extraBold" color={colors.ink} style={styles.feedbackTitle}>
-              {feedback.ok ? 'Tepat banget!' : 'Belum pas, nggak apa-apa'}
-            </AppText>
-            <AppText weight="semiBold" color={colors.ink} style={styles.feedbackText} numberOfLines={3}>
-              {feedback.explain}
-            </AppText>
+            <ScrollView showsVerticalScrollIndicator={false} style={styles.feedbackScroll}>
+              <AppText weight="extraBold" color={colors.ink} style={styles.feedbackTitle}>
+                {feedback.ok ? 'Tepat banget!' : 'Belum pas, nggak apa-apa'}
+              </AppText>
+              <AppText weight="semiBold" color={colors.ink} style={styles.feedbackText}>
+                {feedback.explain}
+              </AppText>
+            </ScrollView>
             <PrimaryButton
               title={
                 questionIndex + 1 >= PLACEMENT_QUESTIONS.length
@@ -209,17 +238,8 @@ export function OnboardingScreen({
               variant={feedback.ok ? 'primary' : 'coral'}
               onPress={nextPlacement}
             />
-          </Card>
-        ) : (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => finish(1, null)}
-            style={[styles.textButton, styles.fixedButton]}>
-            <AppText weight="extraBold" color={colors.primaryDark} style={styles.textButtonText}>
-              Lewati tes, mulai Day 1 saja
-            </AppText>
-          </Pressable>
-        )}
+          </View>
+        ) : null}
       </View>
     );
   }
@@ -227,7 +247,7 @@ export function OnboardingScreen({
   if (step === 'result') {
     const plan = dayPlan(startDay);
     return (
-      <View style={styles.screen}>
+      <View style={screenStyle}>
         {header}
         <View style={styles.resultHero}>
           <Mascot size={compact ? 84 : 104} />
@@ -279,7 +299,7 @@ export function OnboardingScreen({
 
   if (step === 'welcome' || step === 'guide') {
     return (
-      <View style={styles.screen}>
+      <View style={screenStyle}>
         {header}
 
         {step === 'welcome' ? (
@@ -365,7 +385,7 @@ export function OnboardingScreen({
   }
 
   return (
-    <View style={styles.screen}>
+    <View style={screenStyle}>
       {header}
 
       {step === 'goal' ? (
@@ -586,6 +606,7 @@ function ResultStat({ colors, value, label }: { colors: Palette; value: string; 
 
 const styles = StyleSheet.create({
   screen: { flex: 1, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 20 },
+  placementRoot: { flex: 1 },
   fixedButton: { marginTop: 'auto' },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 18 },
   topRowCompact: { marginBottom: 12 },
@@ -688,21 +709,34 @@ const styles = StyleSheet.create({
   },
   textButtonText: { fontSize: 15 },
   placementHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  placementTitle: { marginTop: 3, fontSize: 22, lineHeight: 27 },
-  placementSub: { marginTop: 3, fontSize: 13, lineHeight: 18 },
+  placementTitle: { fontSize: 20, lineHeight: 25 },
+  placementSub: { marginTop: 2, fontSize: 12.5, lineHeight: 17 },
   eyebrow: { fontSize: 11.5, letterSpacing: 0.8, textTransform: 'uppercase' },
-  questionTrack: { height: 10, borderRadius: 99, overflow: 'hidden', marginTop: 14 },
+  questionTrack: { height: 10, borderRadius: 99, overflow: 'hidden', marginTop: 10 },
   questionFill: { height: '100%', borderRadius: 99 },
   questionMeta: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
-    marginTop: 14,
+    marginTop: 10,
   },
   questionKind: { fontSize: 12.5 },
-  questionTitle: { marginTop: 8, marginBottom: 14, fontSize: 21, lineHeight: 26 },
-  feedbackCard: { marginTop: 'auto' },
+  questionTitle: { marginTop: 6, marginBottom: 10, fontSize: 20, lineHeight: 25 },
+  feedbackSheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopWidth: 3,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    maxHeight: '55%',
+    paddingHorizontal: 22,
+    paddingTop: 18,
+    paddingBottom: 20,
+  },
+  feedbackScroll: { flexShrink: 1 },
   feedbackTitle: { fontSize: 16.5 },
   feedbackText: { marginTop: 5, marginBottom: 13, fontSize: 13.5, lineHeight: 19 },
   resultHero: { alignItems: 'center' },
