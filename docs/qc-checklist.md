@@ -111,10 +111,12 @@ diubah. **Belum ada** berarti memang belum dibangun.
       `docs/store-listing/` (deskripsi toko, kebijakan privasi,
       formulir keamanan data, catatan rilis pertama). Masih perlu:
       persetujuan teks oleh Dimas, email kontak, kebijakan privasi
-      dihosting di URL publik, screenshot dari build rilis, gambar
-      fitur 1024×500, dan pengisian formulir asli di Play Console /
-      App Store Connect. Ikon toko 512×512 bisa diturunkan dari
-      ikon yang ada.
+      dihosting di URL publik, screenshot dari build rilis, dan
+      pengisian formulir asli di Play Console / App Store Connect.
+      Gambar fitur 1024×500 (`gambar-fitur-play-store.png`) dan ikon
+      toko 512×512 (`ikon-play-store-512.png`) sudah dibuat
+      13 Desember 2026 mengikuti ikon dan warna aplikasi; desainnya
+      menunggu persetujuan Dimas sebelum dipakai.
 - [ ] Analitik untuk metrik PRD Bab 12 (aktivasi, retensi, dan
       sebagainya).
 - [ ] Akun Expo/EAS, Google Play Console, dan Apple Developer

@@ -199,9 +199,84 @@ def make_favicon(icon_big):
     save(icon_big.resize((196, 196), Image.LANCZOS), "favicon.png")
 
 
+def make_store_assets(icon_big):
+    """Gambar fitur Google Play 1024x500 + ikon toko 512x512.
+
+    Teks mengikuti draf deskripsi singkat di
+    docs/store-listing/deskripsi-play-store.md. Hasil masuk ke
+    docs/store-listing/ supaya siap diunggah saat listing dibuat;
+    desain final tetap menunggu persetujuan Dimas.
+    """
+    store_dir = os.path.join(ROOT, "docs", "store-listing")
+    os.makedirs(store_dir, exist_ok=True)
+
+    icon_big.resize((512, 512), Image.LANCZOS).convert("RGB").save(
+        os.path.join(store_dir, "ikon-play-store-512.png")
+    )
+    print("ikon-play-store-512.png (512, 512)")
+
+    w, h = 1024 * SS, 500 * SS
+    # Gradasi hijau mendatar, searah baca
+    img = Image.new("RGB", (w, h))
+    draw = ImageDraw.Draw(img)
+    for x in range(w):
+        t = x / max(w - 1, 1)
+        color = tuple(
+            round(GREEN_TOP[i] + (GREEN_BOTTOM[i] - GREEN_TOP[i]) * t)
+            for i in range(3)
+        )
+        draw.line([(x, 0), (x, h)], fill=color)
+    img = img.convert("RGBA")
+    draw = ImageDraw.Draw(img)
+
+    # Tanda kalender di kanan, cukup jauh dari tepi supaya bintang utuh
+    draw_mark(draw, w * 0.775, h * 0.50, h * 0.58)
+
+    x = w * 0.065
+    title_font = load_font("800ExtraBold", int(h * 0.30))
+    sub_font = load_font("700Bold", int(h * 0.088))
+    body_font = load_font("600SemiBold", int(h * 0.072))
+
+    draw.text((x, h * 0.13), "CAKSA", font=title_font, fill=WHITE)
+    draw.text(
+        (x, h * 0.475), "Cakap Kuasai Bahasa", font=sub_font, fill=YELLOW
+    )
+    draw.text(
+        (x, h * 0.63),
+        "Belajar Inggris 30 hari,\n10–15 soal per hari",
+        font=body_font,
+        fill=WHITE,
+        spacing=h * 0.035,
+    )
+
+    # Chip janji utama: tanpa nyawa yang mengunci
+    chip_text = "Tanpa nyawa yang mengunci"
+    chip_font = load_font("700Bold", int(h * 0.062))
+    tw = draw.textlength(chip_text, font=chip_font)
+    pad_x, chip_h = h * 0.045, h * 0.125
+    chip_y = h * 0.845
+    draw.rounded_rectangle(
+        [x, chip_y, x + tw + pad_x * 2, chip_y + chip_h],
+        radius=chip_h / 2,
+        fill=WHITE,
+    )
+    draw.text(
+        (x + pad_x, chip_y + chip_h * 0.20),
+        chip_text,
+        font=chip_font,
+        fill=GREEN_BOTTOM,
+    )
+
+    img.resize((1024, 500), Image.LANCZOS).convert("RGB").save(
+        os.path.join(store_dir, "gambar-fitur-play-store.png")
+    )
+    print("gambar-fitur-play-store.png (1024, 500)")
+
+
 if __name__ == "__main__":
     os.makedirs(ASSETS, exist_ok=True)
     icon = make_icon()
     make_adaptive()
     make_splash()
     make_favicon(icon)
+    make_store_assets(icon)
