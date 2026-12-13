@@ -453,6 +453,20 @@ function ChoiceExercise({
   const [picked, setPicked] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const answerTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Urutan pilihan diacak setiap soal tampil. Di data soal, jawaban
+  // benar hampir tidak pernah di posisi terakhir (13 dari 255 soal),
+  // jadi tanpa acakan posisi jawaban bisa ditebak tanpa belajar —
+  // dan soal yang diulang di akhir sesi tidak lagi menguji ingatan
+  // kata, melainkan ingatan posisi. `picked` tetap menyimpan nomor
+  // pilihan aslinya, jadi kunci jawaban tidak berubah.
+  const [order] = useState<number[]>(() => {
+    const indices = (exercise.options ?? []).map((_, index) => index);
+    for (let i = indices.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    return indices;
+  });
 
   React.useEffect(() => {
     if (exercise.type === 'listen' && exercise.say && soundEnabled) {
@@ -473,7 +487,8 @@ function ChoiceExercise({
     <View>
       <SpeakerRow exercise={exercise} colors={colors} compact={compact} />
       <View style={[styles.answers, compact && styles.answersCompact]}>
-        {exercise.options?.map((option, index) => {
+        {order.map((index, position) => {
+          const option = exercise.options![index];
           const selected = picked === index;
           const isAnswer = checked && index === exercise.answerIndex;
           const isWrong = checked && selected && index !== exercise.answerIndex;
@@ -505,7 +520,7 @@ function ChoiceExercise({
                   weight="extraBold"
                   color={selected || isAnswer ? colors.primaryDark : colors.muted}
                   style={styles.optionKeyText}>
-                  {index + 1}
+                  {position + 1}
                 </AppText>
               </View>
               <AppText weight="bold" color={colors.ink} style={styles.optionText}>

@@ -298,6 +298,30 @@ describe('jenis soal satu per satu', () => {
     expect(onAnswer).toHaveBeenCalledWith(true);
   });
 
+  it('urutan pilihan diacak, kunci jawaban tetap benar', async () => {
+    // Di data soal jawaban benar hampir tidak pernah di posisi
+    // terakhir, jadi urutan tampil harus diacak supaya posisi tidak
+    // bisa ditebak. Math.random dibuat selalu 0 supaya hasil acakan
+    // bisa diramal: [1, 2, 3, 0].
+    const randomSpy = jest.spyOn(Math, 'random').mockReturnValue(0);
+    try {
+      const onAnswer = jest.fn();
+      const exercise = byType('choice');
+      await render(<ExerciseBody exercise={exercise} colors={lightPalette} onAnswer={onAnswer} />);
+      const shown = screen
+        .getAllByRole('button')
+        .map((button) => button.props.accessibilityLabel as string)
+        .filter((label) => exercise.options!.includes(label));
+      expect(shown).toEqual([1, 2, 3, 0].map((index) => exercise.options![index]));
+      await user.press(screen.getByLabelText(exercise.options![exercise.answerIndex!]));
+      await user.press(screen.getByText('Cek jawaban'));
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      expect(onAnswer).toHaveBeenCalledWith(true);
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
+
   it('menyusun kalimat: pilih kata, hapus kata, cek hanya menjawab sekali', async () => {
     const onAnswer = jest.fn();
     const exercise = byType('build');
