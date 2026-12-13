@@ -105,6 +105,7 @@ Kebutuhan teknis screenshot:
   Store Connect saat pengiriman; siapkan juga versi iPad hanya bila
   `supportsTablet` tetap menyala (keputusan Dimas, lihat
   `docs/qc-checklist.md`).
-- Ikon toko Google Play 512×512 bisa diturunkan dari ikon aplikasi
-  yang sudah ada di `assets/`; gambar fitur (feature graphic)
-  1024×500 belum dibuat.
+- Ikon toko Google Play 512×512 (`ikon-play-store-512.png`) dan
+  gambar fitur (feature graphic) 1024×500
+  (`gambar-fitur-play-store.png`) sudah dibuat 13 Desember 2026;
+  desainnya menunggu persetujuan Dimas sebelum dipakai.

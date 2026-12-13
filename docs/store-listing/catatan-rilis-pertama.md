@@ -54,8 +54,8 @@ singkat:
       deskripsi singkat, deskripsi lengkap, kategori Pendidikan).
 - [ ] Ambil screenshot sesuai daftar di berkas itu, dari build
       yang benar-benar akan dirilis.
-- [ ] Ikon toko 512×512 diturunkan dari ikon yang ada; gambar
-      fitur 1024×500 dibuat.
+- [ ] Ikon toko 512×512 dan gambar fitur 1024×500 sudah dibuat
+      (13 Desember 2026); desainnya disetujui Dimas sebelum dipakai.
 - [ ] Kebijakan privasi (`kebijakan-privasi.md`) diisi email dan
       tanggal berlakunya, lalu **dihosting di URL publik** yang
       bisa dibuka tanpa login. URL ini wajib buat Google Play dan
