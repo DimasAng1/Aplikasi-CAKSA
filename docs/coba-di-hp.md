@@ -72,10 +72,13 @@ Cukup satu kali ambil kode terbaru, lalu cek tiga hal ini berurutan:
    di sana ada panduan memasang data suara bahasa Inggris di HP;
    itu tanda HP-nya belum punya suara Inggris, bukan aplikasinya
    yang salah pilih.
-4. **Pengingat (opsional, buktinya besok):** di Profil, nyalakan
-   Pengingat harian dan pilih jam **19.00**. Pengingat berikutnya
-   dijadwalkan besok sekitar jam 19.00 (di Android bisa bergeser
-   sedikit karena hemat baterai). Tidak perlu ditunggu malam ini.
+4. **Pengingat (opsional):** di Profil, nyalakan Pengingat harian
+   dan pilih jam **19.00**. Kalau dinyalakan sebelum jam 19.00 dan
+   sesi hari ini belum tuntas, pengingat pertama muncul **malam ini
+   juga** sekitar jam 19.00. Kalau sesi hari ini sudah tuntas atau
+   jam 19.00 sudah lewat, pengingat pertama muncul besok sekitar
+   jam 19.00. Di Android jam tampilnya bisa bergeser sedikit karena
+   hemat baterai.
 
 Laporan baliknya cukup satu baris, misalnya: "speaker oke, aksen
 oke" — atau sebutkan yang masih janggal beserta layarnya. Sesudah
