@@ -80,22 +80,31 @@ kata kunci berulang-ulang — itu melanggar kebijakan listing Google.
   konten dewasa, tidak ada perjudian, tidak ada pembelian dalam
   aplikasi pada versi pertama.
 
-## Screenshot yang perlu diambil
+## Screenshot halaman toko
 
-Ambil dari HP fisik (atau build preview) dengan data progres yang
-terlihat hidup, bukan keadaan kosong. Urutan di bawah urutan tampil
-di toko; dua screenshot pertama paling menentukan.
+Delapan contoh tangkapan layar ukuran 1080×1920 sudah dibuat
+14 Desember 2026 dan disimpan di folder `screenshot/` di samping
+berkas ini. Empat pertama disetujui Dimas pada hari yang sama,
+lalu empat sisanya dibuat mengikuti gaya yang sama. Urutan di
+bawah adalah urutan tampil yang disarankan di toko; dua screenshot
+pertama paling menentukan.
 
-| No | Layar | Teks pendamping di gambar |
-| ---: | --- | --- |
-| 1 | Beranda: streak menyala, kartu target 100 XP, sesi hari ini | "Satu sesi sehari, sekitar 5–8 menit" |
-| 2 | Sesi soal: umpan balik jawaban keliru dengan penjelasan | "Salah jawab tidak mengunci belajarmu" |
-| 3 | Perjalanan: peta Day 1–30 per tahap | "Program 30 hari yang jelas ujungnya" |
-| 4 | Soal bicara dengan contoh suara | "Latihan bicara sejak hari pertama" |
-| 5 | Kartu Kata: kartu terbuka dengan arti dan contoh | "102 kartu kata, diulang pada jadwalnya" |
-| 6 | Progres: grafik XP dan pencapaian | "Lihat kemajuanmu hari demi hari" |
-| 7 | Sambutan onboarding dengan maskot | "Kenalan dengan CAKSA" |
-| 8 | Beranda mode gelap | "Nyaman dipakai malam hari" |
+Catatan jujur: gambar-gambar ini contoh desain yang digambar
+mengikuti tampilan, warna, dan data asli aplikasi, bukan tangkapan
+langsung dari HP. Sebelum benar-benar diunggah ke Play Store,
+cocokkan sekali dengan build rilis supaya tidak ada perbedaan
+tampilan atau teks.
+
+| No | Berkas | Layar | Teks pendamping di gambar |
+| ---: | --- | --- | --- |
+| 1 | `01-beranda.png` | Beranda: streak menyala, kartu target 100 XP, sesi hari ini | "Satu sesi sehari, 5–8 menit saja" |
+| 2 | `02-salah-tidak-mengunci.png` | Sesi soal: umpan balik jawaban keliru dengan penjelasan | "Salah jawab tidak mengunci belajarmu" |
+| 3 | `03-perjalanan-30-hari.png` | Perjalanan: peta Day 1–30 per tahap | "Program 30 hari yang jelas ujungnya" |
+| 4 | `04-kartu-kata.png` | Kartu Kata: kartu terbuka dengan arti dan contoh | "102 kartu kata, diulang pada jadwalnya" |
+| 5 | `05-soal-bicara.png` | Soal bicara dengan contoh suara | "Latihan bicara sejak hari pertama" |
+| 6 | `06-progres.png` | Progres: grafik XP, statistik, dan pencapaian | "Lihat kemajuanmu hari demi hari" |
+| 7 | `07-sambutan.png` | Sambutan onboarding dengan maskot | "Kenalan dengan CAKSA" |
+| 8 | `08-mode-gelap.png` | Beranda mode gelap | "Nyaman dipakai malam hari" |
 
 Kebutuhan teknis screenshot:
 

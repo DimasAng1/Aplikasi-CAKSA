@@ -111,7 +111,9 @@ diubah. **Belum ada** berarti memang belum dibangun.
       `docs/store-listing/` (deskripsi toko, kebijakan privasi,
       formulir keamanan data, catatan rilis pertama). Masih perlu:
       persetujuan teks oleh Dimas, email kontak, kebijakan privasi
-      dihosting di URL publik, screenshot dari build rilis, dan
+      dihosting di URL publik, pencocokan delapan contoh screenshot
+      (`docs/store-listing/screenshot/`, dibuat 14 Desember 2026)
+      dengan build rilis sebelum diunggah, dan
       pengisian formulir asli di Play Console / App Store Connect.
       Gambar fitur 1024×500 (`gambar-fitur-play-store.png`) dan ikon
       toko 512×512 (`ikon-play-store-512.png`) sudah dibuat

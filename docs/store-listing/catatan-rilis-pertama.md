@@ -52,8 +52,12 @@ singkat:
 
 - [ ] Baca ulang dan setujui `deskripsi-play-store.md` (nama,
       deskripsi singkat, deskripsi lengkap, kategori Pendidikan).
-- [ ] Ambil screenshot sesuai daftar di berkas itu, dari build
-      yang benar-benar akan dirilis.
+- [ ] Delapan contoh screenshot 1080×1920 sudah dibuat
+      14 Desember 2026 di folder `screenshot/` (empat pertama
+      disetujui Dimas hari itu juga). Sebelum diunggah, cocokkan
+      sekali dengan build yang benar-benar akan dirilis, karena
+      gambarnya contoh desain mengikuti aplikasi, bukan tangkapan
+      langsung dari HP.
 - [ ] Ikon toko 512×512 dan gambar fitur 1024×500 sudah dibuat
       (13 Desember 2026); desainnya disetujui Dimas sebelum dipakai.
 - [ ] Kebijakan privasi (`kebijakan-privasi.md`) diisi email dan
